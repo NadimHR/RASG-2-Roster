@@ -155,7 +155,7 @@ export const MasterRosterPrint: React.FC<{ db: SpreadsheetDatabase }> = ({ db })
                   </span>
                 ))}
                 <span className="mr-[3mm] whitespace-nowrap">
-                  <span className="font-bold underline">মোটা ও দাগ</span> = রিলিভারের বদলি দায়িত্ব
+                  <span className="font-bold underline">মোটা ও দাগ</span> = রিলিভার বা সহায়ক কর্মীর বদলি দায়িত্ব
                 </span>
               </div>
               <div>
