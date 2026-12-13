@@ -105,7 +105,7 @@ export const MasterRosterView: React.FC<MasterRosterViewProps> = ({
               • ফ্লোর পরিচ্ছন্নতাকর্মী: ১৬ জন (গ্রাউন্ড ও ১ম–১৫তম তলা)
               <br />• বহির্ভাগ কর্মী: ২ জন (সামনের অংশে ১ জন, পেছনের অংশে ১ জন)
               <br />• রিলিভার কর্মী: ৩ জন (সাপ্তাহিক ছুটির বদলি)
-              <br />• সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী: ৩ জন ("New Cleaner" সহ)
+              <br />• সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী: ৩ জন (প্রয়োজনে ছুটির দিনের বদলি)
             </div>
           </div>
 
@@ -413,7 +413,7 @@ export const MasterRosterView: React.FC<MasterRosterViewProps> = ({
                   {toBengaliNumber(row.dayIndex)}
                 </td>
                 <td className="border border-black p-1.5 font-semibold text-black cell-wrap">
-                  {row.dateShortBn} ২০২৬
+                  {row.dateDisplayBn}
                 </td>
                 <td className="border border-black p-1.5 text-black cell-wrap">{row.dayNameBn}</td>
                 <td className="border border-black p-1.5 font-bold font-mono-num text-black cell-wrap">

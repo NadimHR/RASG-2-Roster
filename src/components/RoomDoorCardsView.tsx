@@ -162,7 +162,7 @@ export const RoomDoorCardsView: React.FC<RoomDoorCardsViewProps> = ({
                         <tr key={`${item.dateIso}-${idx}`} className={`${item.isStarClean ? 'bg-neutral-100' : ''} [&>td]:!py-[0.5mm]`}>
                           <td className="!text-center font-bold text-[9pt]">{toBengaliNumber(idx + 1)}</td>
                           <td className="text-[8.5pt] leading-tight whitespace-nowrap overflow-hidden">
-                            <span className="font-bold">{item.dateDisplayBn.replace(/\s*২০২৬$/, '')}, {item.dayNameBn}</span> •{' '}
+                            <span className="font-bold">{item.dateDisplayBn.replace(/\s*[০-৯]{4}$/, '')}, {item.dayNameBn}</span> •{' '}
                             {item.timeSlotBn.replace(/\s*\([^)]*\)\s*$/, '')}
                           </td>
                           <td className="text-[8.5pt] leading-tight font-bold">

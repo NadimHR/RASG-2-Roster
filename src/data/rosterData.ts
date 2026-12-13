@@ -916,7 +916,7 @@ export const AUXILIARY_TASKS_LIST: AuxiliaryTaskItem[] = [
     'সামনের অংশের কর্মী, পেছনের অংশের কর্মী ও গ্রাউন্ড ফ্লোরের কর্মী', 'ভবনের বাইরের সকল কমন ডাস্টবিন (৮–১০টি) ও চারপাশ', 'সুপারভাইজারের স্বাক্ষর (সকাল ১০:৫০–১১:১০)'),
   aux('aux-3', '৩. ওয়াশরুম জোনের জানালা ও এক্সজস্ট ফ্যান', 'প্রতি তলায় সপ্তাহে ১ বার', 'প্রতি তলায় ৪০–৬০ মিনিট',
     'সহায়ক কর্মী-১: ১১:০০–১২:০০ | সহায়ক কর্মী-২ ও ৩: ১০:৩০–১১:৩০',
-    'সহায়ক কর্মী-১, ২ ও ৩ (নিজ নিজ তলার অংশ)', 'প্রতিদিন একটি তলা — শনিবার প্রথম তলা থেকে শুরু করে বৃহস্পতিবারের মধ্যে সব তলা', 'সুপারভাইজারের পরিদর্শন'),
+    'সহায়ক কর্মী-১, ২ ও ৩ (নিজ নিজ তলার অংশ)', 'নিজের কাজের দিনগুলোতে প্রতিদিন একটি তলা, পালাক্রমে — ছুটি বা বদলির দিন বাদ দিয়ে সব তলা নিয়মিত পালা পায়', 'সুপারভাইজারের পরিদর্শন'),
   aux('aux-4', '৪. পানির ফিল্টারের বাইরের অংশ', 'প্রতিদিন', 'প্রতি তলায় ৫ মিনিট', 'দুপুর ১২:৩০ – ০১:০০',
     'সহায়ক কর্মী-১, ২ ও ৩ (নিজ নিজ তলার অংশ)', 'গ্রাউন্ড ফ্লোর হতে ১৫তম তলা', 'সুপারভাইজারের পরিদর্শন'),
   aux('aux-5', '৫. হলের বাইরের সামনের ও পেছনের অংশ', 'প্রতিদিন', 'রুটিন অনুযায়ী ২ রাউন্ড', 'সকাল ০৭:৩০ – বিকাল ০৪:৩০',
@@ -1948,11 +1948,12 @@ export function getWorkerWeekPlan(worker: StaffMember, db: SpreadsheetDatabase):
     const isOff = worker.weeklyOff === dayEn;
     let postKey = worker.floorKey;
     let coveredStaff: StaffMember | undefined;
-    if (!isOff && worker.floorKey.startsWith('REL_')) {
+    if (!isOff && (worker.floorKey.startsWith('REL_') || worker.floorKey.startsWith('SQUAD_'))) {
       coveredStaff = db.staffList.find(
         (s) =>
           s.weeklyOff === dayEn &&
           s.sl !== worker.sl &&
+          isCoverablePost(s.floorKey) &&
           ((worker.employeeId && s.substituteId === worker.employeeId) ||
             (worker.nameBn && s.designatedSubstituteBn.includes(worker.nameBn)) ||
             (worker.name && s.designatedSubstitute.includes(worker.name)))
