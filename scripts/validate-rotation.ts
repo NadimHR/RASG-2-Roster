@@ -5,7 +5,7 @@
  * চালান:  npm run validate
  *
  * যে নিয়মগুলো যাচাই হয় (Task 2.4):
- *  1) pool.length ও step পরস্পর সহমৌলিক (coprime) — না হলে কিছু কক্ষ কখনোই ★ পাবে না।
+ *  1) প্রতিটি আবাসিক কক্ষ মেয়াদে ঠিক ৩ দিন সাধারণ + ১ দিন ★ (ফ্যান ও জানালা), ৪ দিনের বেশি নয়; সমান ব্যবধান।
  *  2) পূর্ণ চক্রে প্রতিটি কক্ষ অন্তত একবার ★ (ফ্যান+জানালা) পায় — "এক সপ্তাহে একবারও ফ্যান+জানালা পায় না" ধরনের বাগ ধরবে।
  *  3) dailyZones ছাড়া কোনো কক্ষ প্রতিদিন কাজ পায় না — "কিছু কক্ষ প্রতিদিন" ধরনের বাগ ধরবে।
  *  4) একই কক্ষ একই দিনে একাধিকবার ★ হয় না / কোনো কক্ষ প্রতিদিন ★ পায় না।
@@ -20,6 +20,8 @@ import {
   getFloorNameBn,
   setActiveRosterPeriod,
   INITIAL_STAFF_LIST,
+  ROSTER_START_DATE,
+  ROSTER_END_DATE,
   isCoverablePost,
   getWorkerMonthlyScheduleFromDb,
   createInitialSpreadsheetDatabase,
@@ -29,71 +31,67 @@ import {
 type Fail = { floor: string; rule: string; detail: string };
 const failures: Fail[] = [];
 
-// একটি লম্বা জানালা ধরি যাতে পূর্ণ চক্র কাভার হয় (সবচেয়ে বড় পুল = ২৯; ৬০ দিন যথেষ্ট)।
-setActiveRosterPeriod('2026-11-14', '2027-01-12'); // 60 days
 
+const PERIODS: [string, string][] = [
+  [ROSTER_START_DATE, ROSTER_END_DATE], // চলতি মেয়াদ
+  ['2027-01-13', '2027-02-12'] // ৩১ দিনের মেয়াদেও নিয়ম ঠিক থাকে কিনা
+];
+for (const [ps, pe] of PERIODS) {
+setActiveRosterPeriod(ps, pe);
+console.log(`— মেয়াদ ${ps} → ${pe}`);
 for (const floor of ALL_FLOOR_KEYS) {
-  const cfg = getFloorConfig(floor);
-  const N = cfg.pool.length;
-  const label = `${floor} (${getFloorNameBn(floor)})`;
-
-  // Rule 1: coprime step/pool
-  // সাপ্তাহিক ★-পালাবদলে (১ম তলা) step×(N/slots) চক্রে সব কক্ষ কাভার হলেই যথেষ্ট: gcd(step,N) === slots
-  const coverOk = cfg.weeklyStarAlternation ? gcd(cfg.step, N) === cfg.slots : gcd(cfg.step, N) === 1;
-  if (N > 0 && !coverOk) {
-    failures.push({ floor, rule: 'coprime', detail: `step=${cfg.step} ও pool=${N} সহমৌলিক নয় → কিছু কক্ষ কখনো ★ পাবে না` });
-  }
-
   const sched = generateFloorMonthlySchedule(floor, INITIAL_STAFF_LIST, false);
   const days = sched.length;
-
-  // গুনি: প্রতিটি টোকেন কতদিন ★, কতদিন morning-এ এসেছে
-  const starCount: Record<string, number> = {};
-  const serviceCount: Record<string, number> = {};
-  for (const d of sched) {
+  const rooms = getRoomsForFloor(floor);
+  const reg: Record<string, number> = {};
+  const star: Record<string, number> = {};
+  const visitDays: Record<string, number[]> = {};
+  sched.forEach((d, i) => {
     const s = (d.starRoom || '').replace(/★/g, '').trim();
-    // Rule 5: একই দিনে একই কক্ষ ★ ও ফ্লোর-ক্লিন দুই তালিকায় থাকবে না
-    if (s && d.morningRooms.map((m) => m.trim()).includes(s)) {
-      failures.push({ floor, rule: 'star-and-floor-same-day', detail: `${d.dateIso}: কক্ষ "${s}" একই দিনে ★ ও ফ্লোর-ক্লিন দুটোতেই` });
-    }
     if (s) {
-      starCount[s] = (starCount[s] || 0) + 1;
-      serviceCount[s] = (serviceCount[s] || 0) + 1;
+      star[s] = (star[s] || 0) + 1;
+      (visitDays[s] ||= []).push(i);
+      if (d.morningRooms.map((m) => m.trim()).includes(s)) {
+        failures.push({ floor, rule: 'star-and-floor-same-day', detail: `${d.dateIso}: কক্ষ "${s}" একই দিনে ★ ও সাধারণ — দুটোতেই` });
+      }
     }
-    for (const m of d.morningRooms) {
-      const mm = m.trim();
-      serviceCount[mm] = (serviceCount[mm] || 0) + 1;
+    d.morningRooms.forEach((m) => {
+      reg[m] = (reg[m] || 0) + 1;
+      (visitDays[m] ||= []).push(i);
+    });
+    const res = d.morningRooms.filter((m) => rooms.includes(m)).length + (s ? 1 : 0);
+    const cap = floor === 'G' ? 4 : floor === '1' ? 2 : 4;
+    if (res > cap) failures.push({ floor, rule: 'day-overload', detail: `${d.dateIso}: ${res}টি কক্ষ (সর্বোচ্চ ${cap})` });
+  });
+  let minGap = Infinity;
+  let maxGap = 0;
+  for (const room of rooms) {
+    const r = reg[room] || 0;
+    const st = star[room] || 0;
+    if (floor === 'G') {
+      // কমন হল: প্রতিদিন পরিষ্কার, মাসে ঠিক ১ দিন ★
+      if (st !== 1) failures.push({ floor, rule: 'hall-fan', detail: `হল "${room}" মাসে ${st} দিন ফ্যান ও জানালা (হওয়া উচিত ১)` });
+      if (r + st !== days) failures.push({ floor, rule: 'hall-daily', detail: `হল "${room}" ${r + st}/${days} দিন পরিষ্কার (প্রতিদিন হওয়া উচিত)` });
+      continue;
     }
+    // আবাসিক কক্ষ: ঠিক ৩ দিন সাধারণ + ১ দিন ★, মাসে ৪ দিনের বেশি নয়
+    if (st !== 1 || r !== 3) {
+      failures.push({ floor, rule: 'room-3+1', detail: `কক্ষ ${room}: সাধারণ ${r} দিন, ফ্যানসহ ${st} দিন (হওয়া উচিত ৩ + ১)` });
+    }
+    const vd = (visitDays[room] || []).sort((a, b) => a - b);
+    vd.slice(1).forEach((x, k) => {
+      minGap = Math.min(minGap, x - vd[k]);
+      maxGap = Math.max(maxGap, x - vd[k]);
+    });
   }
-
-  // Rule 2: পুলের প্রতিটি কক্ষ অন্তত একবার ★
-  for (const room of cfg.pool) {
-    if (!starCount[room]) {
-      failures.push({ floor, rule: 'never-star', detail: `কক্ষ "${room}" ${days} দিনে একবারও ফ্যান+জানালা (★) পায়নি` });
-    }
-  }
-
-  // Rule 3: dailyZones ছাড়া কোনো কক্ষ প্রতিদিন নয়
-  for (const [room, c] of Object.entries(serviceCount)) {
-    if (c >= days && !cfg.dailyZones.includes(room)) {
-      failures.push({ floor, rule: 'everyday', detail: `কক্ষ "${room}" প্রতিদিন (${c}/${days}) কাজ পাচ্ছে অথচ dailyZones-এ নেই` });
-    }
-  }
-
-  // Rule 4: কোনো কক্ষ প্রতিদিন ★ নয়
-  for (const [room, c] of Object.entries(starCount)) {
-    if (c >= days) {
-      failures.push({ floor, rule: 'everyday-star', detail: `কক্ষ "${room}" প্রতিদিন ★ পাচ্ছে (${c}/${days})` });
-    }
-  }
-
-  const neverStar = cfg.pool.filter((r) => !starCount[r]).length;
-  const daily = Object.entries(serviceCount).filter(([, c]) => c >= days).map(([r]) => r);
+  if (floor !== 'G' && minGap < 5) failures.push({ floor, rule: 'spacing', detail: `কোনো কক্ষের দুই পরিষ্কারের মাঝে মাত্র ${minGap} দিন` });
   console.log(
-    `floor ${floor.padStart(2)} | pool=${String(N).padStart(2)} step=${cfg.step} ` +
-      `cover=${N ? (coverOk ? 'ok' : 'FAIL') : '-'} | never★=${neverStar} | daily=[${daily.join(', ')}]`
+    `floor ${floor.padStart(2)} (${getFloorNameBn(floor)}) | rooms=${String(rooms.length).padStart(2)} days=${days} | ` +
+      (floor === 'G' ? `fan/hall=${[...new Set(rooms.map((r) => star[r] || 0))].join(',')}` : `visits/room=${[...new Set(rooms.map((r) => (reg[r] || 0) + (star[r] || 0)))].join(',')} fan/room=${[...new Set(rooms.map((r) => star[r] || 0))].join(',')} gap=${minGap}-${maxGap}d`)
   );
 }
+}
+setActiveRosterPeriod(ROSTER_START_DATE, ROSTER_END_DATE);
 
 // ===== ছুটির দিনের বদলি যাচাই (Rule 6–8) =====
 // 6) প্রতিটি তলা/গ্রাউন্ড/বাইরের পদের ছুটির দিনে একজন বদলি আছেন, যিনি সেদিন নিজে ছুটিতে নন
