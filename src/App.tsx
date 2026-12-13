@@ -22,8 +22,11 @@ import {
   googleSignIn,
   loadPublicSnapshot,
   writePublicSnapshot,
+  loadDbViaAppsScript,
+  saveDbViaAppsScript,
   DEFAULT_PUBLIC_SHEET_ID
 } from './services/googleSheetsService';
+import { isAppsScriptConfigured } from './config';
 import { User } from 'firebase/auth';
 import { RefreshCw, ExternalLink } from 'lucide-react';
 
@@ -57,6 +60,8 @@ export default function App() {
   const [grayscalePreview, setGrayscalePreview] = useState<boolean>(false);
   const [isAutoSyncing, setIsAutoSyncing] = useState<boolean>(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  // স্থায়ী সংযোগের ত্রুটি — ব্যর্থ হলে নিঃশব্দে বাসি ডাটা নয়, স্পষ্ট বার্তা দেখানো হয়।
+  const [sheetError, setSheetError] = useState<string | null>(null);
 
   // Google Workspace Auth state
   const [user, setUser] = useState<User | null>(null);
@@ -69,15 +74,27 @@ export default function App() {
     return localStorage.getItem(LOCAL_STORAGE_SHEET_URL_KEY) || '';
   });
 
-  const handleUpdateDatabase = useCallback((incoming: SpreadsheetDatabase) => {
-    const updated = normalizeDatabase(incoming);
-    setDb(updated);
-    try {
-      localStorage.setItem(LOCAL_STORAGE_DB_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore storage error
-    }
-  }, []);
+  const handleUpdateDatabase = useCallback(
+    (incoming: SpreadsheetDatabase, persist = false) => {
+      const updated = normalizeDatabase(incoming);
+      setDb(updated);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_DB_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore storage error
+      }
+      // অ্যাডমিনের পরিবর্তন স্থায়ী সংযোগে স্বয়ংক্রিয়ভাবে সেভ হয় (OAuth ছাড়াই, হাতে সিঙ্ক লাগে না)।
+      if (persist && isAppsScriptConfigured()) {
+        saveDbViaAppsScript(updated)
+          .then(({ savedAt }) => {
+            setSheetError(null);
+            setLastSyncedAt(savedAt ? new Date(savedAt).toLocaleString('bn-BD') : null);
+          })
+          .catch((e) => setSheetError(`শিটে সেভ ব্যর্থ: ${e?.message || e}`));
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     const unsub = initAuth(
@@ -139,9 +156,25 @@ export default function App() {
   // সাধারণ ব্যবহারকারী (অ্যাডমিন নন): শিটের পাবলিক কপি থেকে সর্বশেষ রোস্টার — সব ব্রাউজারে একই তথ্য
   const isPublicMode = !(isAdmin && accessToken && connectedSheetId);
   useEffect(() => {
-    if (!isPublicMode) return;
     let cancelled = false;
     const pull = async () => {
+      // স্থায়ী সংযোগ (Apps Script) কনফিগার থাকলে সবার জন্য এটিই উৎস — ব্যর্থ হলে স্পষ্ট বার্তা, বাসি ডাটায় নিঃশব্দ ফিরে নয়।
+      if (isAppsScriptConfigured()) {
+        try {
+          const { db: fresh, savedAt } = await loadDbViaAppsScript();
+          if (!cancelled) {
+            handleUpdateDatabase(fresh);
+            setSheetError(null);
+            setLastSyncedAt(savedAt ? new Date(savedAt).toLocaleString('bn-BD') : null);
+          }
+        } catch (e: any) {
+          if (!cancelled)
+            setSheetError(`শিট থেকে রোস্টার লোড ব্যর্থ: ${e?.message || e} — পর্দায় যা দেখছেন তা পুরোনো হতে পারে।`);
+        }
+        return;
+      }
+      // Legacy path (Apps Script URL না বসানো পর্যন্ত আগের মতোই কাজ করে)
+      if (!isPublicMode) return;
       try {
         const snap = await loadPublicSnapshot(connectedSheetId || DEFAULT_PUBLIC_SHEET_ID);
         if (snap && !cancelled) {
@@ -149,7 +182,7 @@ export default function App() {
           setLastSyncedAt(snap.savedAt ? new Date(snap.savedAt).toLocaleString('bn-BD') : null);
         }
       } catch {
-        // অফলাইন হলে আগের তথ্যই থাকবে
+        // legacy: অফলাইন হলে আগের তথ্যই থাকবে
       }
     };
     pull();
@@ -214,10 +247,13 @@ export default function App() {
     ALL_FLOOR_KEYS.forEach((f) => {
       updatedFloors[f] = generateFloorMonthlySchedule(f, db.staffList, val);
     });
-    handleUpdateDatabase({
-      ...db,
-      floorSchedules: updatedFloors
-    });
+    handleUpdateDatabase(
+      {
+        ...db,
+        floorSchedules: updatedFloors
+      },
+      true
+    );
   };
 
   const handleResetDefaultDatabase = () => {
@@ -518,6 +554,20 @@ export default function App() {
       </div>
 
       {/* Main Content Container */}
+      {sheetError && (
+        <div className="no-print bg-red-700 text-white px-6 py-3 text-sm font-semibold">
+          <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
+            <span>⚠ {sheetError}</span>
+            <button
+              onClick={() => setSheetError(null)}
+              className="shrink-0 border border-white/70 rounded px-2 py-0.5 text-xs hover:bg-white/10"
+            >
+              বন্ধ করুন
+            </button>
+          </div>
+        </div>
+      )}
+
       <main className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
         {activeTab === 'master' && (
           <MasterRosterView
@@ -565,7 +615,9 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'rotation' && isAdmin && <PeriodRotationView db={db} onUpdateDatabase={handleUpdateDatabase} />}
+        {activeTab === 'rotation' && isAdmin && (
+          <PeriodRotationView db={db} onUpdateDatabase={(d) => handleUpdateDatabase(d, true)} />
+        )}
 
         {activeTab === 'pdf_links' && (
           <PdfLinksSheetView
@@ -577,7 +629,7 @@ export default function App() {
         {activeTab === 'database' && isAdmin && (
           <SpreadsheetAndAppsScriptView
             db={db}
-            onUpdateDatabase={handleUpdateDatabase}
+            onUpdateDatabase={(d) => handleUpdateDatabase(d, true)}
             onResetDefaultDatabase={handleResetDefaultDatabase}
             enableWeeklySwap={enableWeeklySwap}
             user={user}
