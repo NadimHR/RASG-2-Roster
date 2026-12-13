@@ -123,7 +123,7 @@ export const DEFAULT_OFFICIAL_NOTICES: OfficialNoticesConfig = {
   maintenanceRuleBn:
     'রক্ষণাবেক্ষণ ও উন্নয়ন কাজের নিয়মাবলি: হলে কোনো মেরামত বা উন্নয়ন কাজের জন্য বহিরাগত কর্মী প্রবেশ করলে নিরাপত্তাকর্মী তাঁদের নির্ধারিত স্থানে নিয়ে যাবেন। এরপর সংশ্লিষ্ট তলার পরিচ্ছন্নতাকর্মী কাজ শেষ হওয়া পর্যন্ত উপস্থিত থেকে তদারকি করবেন এবং কাজ শেষে স্থানটি পরিষ্কার করবেন।',
   emergencyBackupRuleBn:
-    'আকস্মিক ছুটি বা অনুপস্থিতির বিকল্প ব্যবস্থা: কোনো তলার নির্ধারিত কর্মী হঠাৎ অসুস্থ বা অনুপস্থিত থাকলে সহায়ক দলের কর্মী (সরিয়া বেগম / মোসাঃ তাসলিমা খাতুন / নবনিযুক্ত কর্মী) তাৎক্ষণিকভাবে ওই তলার প্রাত্যহিক পরিচ্ছন্নতা ও কক্ষ পরিষ্কারের দায়িত্ব পালন করবেন। কোনো অবস্থাতেই কোনো তলার কাজ অসমাপ্ত থাকবে না।',
+    'আকস্মিক ছুটি বা অনুপস্থিতির বিকল্প ব্যবস্থা: কোনো তলার নির্ধারিত কর্মী হঠাৎ অসুস্থ বা অনুপস্থিত থাকলে সহায়ক দলের কর্মী (আলেমা খাতুন / মোসাঃ সুফিয়া বেগম / মোসাঃ ঝর্ণা আক্তার) তাৎক্ষণিকভাবে ওই তলার প্রাত্যহিক পরিচ্ছন্নতা ও কক্ষ পরিষ্কারের দায়িত্ব পালন করবেন। কোনো অবস্থাতেই কোনো তলার কাজ অসমাপ্ত থাকবে না।',
   rosterStartDate: '2026-12-14',
   rosterEndDate: '2027-01-12'
 };
@@ -132,7 +132,137 @@ export const DOOR_CARD_INSTRUCTION_BN = DEFAULT_OFFICIAL_NOTICES.doorCardInstruc
 export const WORKER_MONTHLY_HEADER_BN = DEFAULT_OFFICIAL_NOTICES.workerMonthlyHeaderBn;
 export const MAINTENANCE_SUPERVISION_RULE_BN = DEFAULT_OFFICIAL_NOTICES.maintenanceRuleBn;
 
-export const INITIAL_STAFF_LIST: StaffMember[] = [
+/* ===================== ছুটির দিনের বদলি পরিকল্পনা (স্বয়ংক্রিয়) =====================
+ * নিয়ম: সাপ্তাহিক ছুটি কর্মীর নিজের — পদ বদলালেও বদলায় না। যে পদের কর্মী যেদিন ছুটিতে,
+ * সেদিন ওই পদে একজন বদলি থাকবেনই। বদলি হবেন প্রথমে রিলিভার (নিজ দলের তলা অগ্রাধিকার),
+ * রিলিভার কম পড়লে সহায়ক কর্মী (নিজ এলাকার তলা অগ্রাধিকার)। একজন একদিনে দুটি পদে নয়,
+ * এবং নিজের ছুটির দিনে কেউ বদলি নন। validate স্ক্রিপ্ট এই নিয়ম যাচাই করে।
+ * ===================================================================================== */
+const BENGALI_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+const COVER_DAY_BN: Record<string, string> = {
+  Saturday: 'শনিবার', Sunday: 'রবিবার', Monday: 'সোমবার', Tuesday: 'মঙ্গলবার',
+  Wednesday: 'বুধবার', Thursday: 'বৃহস্পতিবার', Friday: 'শুক্রবার'
+};
+const COVER_DAY_SHORT_BN: Record<string, string> = {
+  Saturday: 'শনি', Sunday: 'রবি', Monday: 'সোম', Tuesday: 'মঙ্গল', Wednesday: 'বুধ', Thursday: 'বৃহঃ', Friday: 'শুক্র'
+};
+const COVER_WEEK = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+// রিলিভারের নিজ দলের পদ (আগের রোস্টারের মতো) ও সহায়ক কর্মীর নিজ এলাকা — অগ্রাধিকার নির্ধারণে
+const RELIEVER_HOME: Record<string, string[]> = {
+  REL_1: ['2', '5', '8', '11', '14', 'G'],
+  REL_2: ['3', '6', '9', '12', '15', 'EXT_FRONT'],
+  REL_3: ['4', '7', '10', '13', '1', 'EXT_BACK']
+};
+const SQUAD_HOME: Record<string, string[]> = {
+  SQUAD_1: ['G', '1', '2', '3', '4', '5'],
+  SQUAD_2: ['6', '7', '8', '9', '10', 'EXT_FRONT'],
+  SQUAD_3: ['11', '12', '13', '14', '15', 'EXT_BACK']
+};
+
+/** যে পদগুলোর ছুটির দিনে বদলি লাগে (তলা, গ্রাউন্ড ও বাইরের অংশ) */
+export function isCoverablePost(key: string): boolean {
+  if (key === 'G' || key === 'EXT_FRONT' || key === 'EXT_BACK') return true;
+  const n = Number(key);
+  return !Number.isNaN(n) && n >= 1 && n <= 15;
+}
+
+function coverCost(cover: StaffMember, postKey: string): number {
+  if (cover.floorKey.startsWith('REL_')) return (RELIEVER_HOME[cover.floorKey] || []).includes(postKey) ? 0 : 1;
+  if (cover.floorKey.startsWith('SQUAD_')) return (SQUAD_HOME[cover.floorKey] || []).includes(postKey) ? 10 : 11;
+  return 100;
+}
+
+/** কোন দিনে কোন বদলিকর্মী কোন পদে — {dayEn: {postKey: coverFloorKey}} */
+export function planWeeklyCover(staff: StaffMember[]): Record<string, Record<string, string>> {
+  const plan: Record<string, Record<string, string>> = {};
+  COVER_WEEK.forEach((day) => {
+    const posts = staff.filter((s) => isCoverablePost(s.floorKey) && s.weeklyOff === day).map((s) => s.floorKey);
+    const pool = staff.filter(
+      (s) => (s.floorKey.startsWith('REL_') || s.floorKey.startsWith('SQUAD_')) && s.weeklyOff !== day
+    );
+    const day_plan: Record<string, string> = {};
+    // সর্বনিম্ন মোট খরচের মিল (পদ ≤ ৭, বদলি ≤ ৬ — পূর্ণ অনুসন্ধান যথেষ্ট দ্রুত)
+    let best: string[] | null = null;
+    let bestCost = Infinity;
+    const used = new Set<number>();
+    const pick: string[] = [];
+    const walk = (i: number, cost: number) => {
+      if (cost >= bestCost) return;
+      if (i === posts.length) {
+        bestCost = cost;
+        best = [...pick];
+        return;
+      }
+      pool.forEach((c, ci) => {
+        if (used.has(ci)) return;
+        used.add(ci);
+        pick.push(c.floorKey);
+        walk(i + 1, cost + coverCost(c, posts[i]));
+        pick.pop();
+        used.delete(ci);
+      });
+    };
+    walk(0, 0);
+    if (best) posts.forEach((p, i) => (day_plan[p] = (best as string[])[i]));
+    plan[day] = day_plan;
+  });
+  return plan;
+}
+
+/** প্রত্যেক পদের বদলি (designatedSubstitute) ও রিলিভার/সহায়কের বদলি-তালিকা নতুন করে লেখে।
+ *  কর্মীর নিজের সাপ্তাহিক ছুটি অপরিবর্তিত থাকে। */
+export function assignSubstitutes(staff: StaffMember[]): StaffMember[] {
+  const plan = planWeeklyCover(staff);
+  const byKey = new Map(staff.map((s) => [s.floorKey, s]));
+  const postLabel = (k: string) =>
+    k === 'EXT_FRONT' ? 'সামনের অংশ' : k === 'EXT_BACK' ? 'পেছনের অংশ' : getFloorNameBn(k);
+  return staff.map((s) => {
+    const next: StaffMember = { ...s, weeklyOffBn: COVER_DAY_BN[s.weeklyOff] || s.weeklyOffBn };
+    const dayBn = COVER_DAY_BN[s.weeklyOff] || s.weeklyOffBn;
+    if (isCoverablePost(s.floorKey)) {
+      const coverKey = plan[s.weeklyOff]?.[s.floorKey];
+      const cover = coverKey ? byKey.get(coverKey) : undefined;
+      if (cover) {
+        const role = cover.floorKey.startsWith('REL_')
+          ? `রিলিভার-${toBengaliNumber(Number(cover.floorKey.slice(4)))}`
+          : `সহায়ক কর্মী-${toBengaliNumber(Number(cover.floorKey.slice(6)))}`;
+        next.designatedSubstitute = cover.name;
+        next.designatedSubstituteBn = `${cover.nameBn} (${role})`;
+        next.substituteId = cover.employeeId;
+      } else {
+        next.designatedSubstitute = 'Unassigned';
+        next.designatedSubstituteBn = 'বদলি নির্ধারিত হয়নি';
+        next.substituteId = '';
+      }
+      return next;
+    }
+    // রিলিভার/সহায়ক: কোন দিনে কোন পদে বদলি — বর্ণনা স্বয়ংক্রিয়
+    const duties = COVER_WEEK.flatMap((day) =>
+      Object.entries(plan[day] || {})
+        .filter(([, c]) => c === s.floorKey)
+        .map(([post]) => `${COVER_DAY_SHORT_BN[day]}: ${postLabel(post)}`)
+    );
+    const offPosts = staff.filter((o) => isCoverablePost(o.floorKey) && o.weeklyOff === s.weeklyOff).length;
+    next.designatedSubstitute = 'Weekly Off';
+    next.designatedSubstituteBn = offPosts
+      ? `${dayBn} সাপ্তাহিক ছুটি`
+      : `${dayBn} সাপ্তাহিক ছুটি (সেদিন সকল তলার নিয়মিত কর্মী কর্মরত থাকেন)`;
+    next.substituteId = s.floorKey.startsWith('REL_') ? 'ALL_REGULAR' : 'SQUAD_ROTATION';
+    if (s.floorKey.startsWith('REL_')) {
+      const n = toBengaliNumber(Number(s.floorKey.slice(4)));
+      next.assignedRoleBn = `রিলিভার-${n} (${duties.join(', ') || 'জরুরি বদলি'})`;
+      next.auxiliaryResponsibilityBn = duties.length
+        ? `ছুটিতে থাকা কর্মীর পূর্ণাঙ্গ প্রাত্যহিক দায়িত্ব পালন — ${duties.join(', ')}; অন্যদিন জরুরি বদলি ও সহায়তা`
+        : 'জরুরি বদলি ও সহায়তা';
+    } else if (s.floorKey.startsWith('SQUAD_')) {
+      const base = s.auxiliaryResponsibilityBn.replace(/;\s*বদলি দায়িত্ব:.*$/, '');
+      next.auxiliaryResponsibilityBn = duties.length ? `${base}; বদলি দায়িত্ব: ${duties.join(', ')}` : base;
+    }
+    return next;
+  });
+}
+
+const BASE_STAFF_LIST: StaffMember[] = [
   {
     sl: 1,
     name: "Mst. Monsura",
@@ -141,8 +271,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 2",
     assignedRoleBn: "২য় তলা (কক্ষ ২০১–২২৯)",
     floorKey: "2",
-    weeklyOff: "Saturday",
-    weeklyOffBn: "শনিবার",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
     designatedSubstitute: "Aymala Khatun",
     designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
     substituteId: "760000171",
@@ -158,8 +288,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 3",
     assignedRoleBn: "৩য় তলা (কক্ষ ৩০১–৩২৯)",
     floorKey: "3",
-    weeklyOff: "Saturday",
-    weeklyOffBn: "শনিবার",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
     designatedSubstitute: "Monjuara Begum",
     designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
     substituteId: "760000344",
@@ -175,8 +305,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 4",
     assignedRoleBn: "৪র্থ তলা (কক্ষ ৪০১–৪২৯)",
     floorKey: "4",
-    weeklyOff: "Saturday",
-    weeklyOffBn: "শনিবার",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
     designatedSubstitute: "Moyna Khatun",
     designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
     substituteId: "760000179",
@@ -192,8 +322,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 5",
     assignedRoleBn: "৫ম তলা (কক্ষ ৫০১–৫২৯)",
     floorKey: "5",
-    weeklyOff: "Sunday",
-    weeklyOffBn: "রবিবার",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
     designatedSubstitute: "Aymala Khatun",
     designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
     substituteId: "760000171",
@@ -209,8 +339,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 6",
     assignedRoleBn: "৬ষ্ঠ তলা (কক্ষ ৬০১–৬২৯)",
     floorKey: "6",
-    weeklyOff: "Sunday",
-    weeklyOffBn: "রবিবার",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
     designatedSubstitute: "Monjuara Begum",
     designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
     substituteId: "760000344",
@@ -226,8 +356,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 7",
     assignedRoleBn: "৭ম তলা (কক্ষ ৭০১–৭২৯)",
     floorKey: "7",
-    weeklyOff: "Sunday",
-    weeklyOffBn: "রবিবার",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
     designatedSubstitute: "Moyna Khatun",
     designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
     substituteId: "760000179",
@@ -243,8 +373,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 8",
     assignedRoleBn: "৮ম তলা (কক্ষ ৮০১–৮২৯)",
     floorKey: "8",
-    weeklyOff: "Monday",
-    weeklyOffBn: "সোমবার",
+    weeklyOff: "Thursday",
+    weeklyOffBn: "বৃহস্পতিবার",
     designatedSubstitute: "Aymala Khatun",
     designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
     substituteId: "760000171",
@@ -260,8 +390,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 9",
     assignedRoleBn: "৯ম তলা (কক্ষ ৯০১–৯২৯)",
     floorKey: "9",
-    weeklyOff: "Monday",
-    weeklyOffBn: "সোমবার",
+    weeklyOff: "Thursday",
+    weeklyOffBn: "বৃহস্পতিবার",
     designatedSubstitute: "Monjuara Begum",
     designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
     substituteId: "760000344",
@@ -277,8 +407,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 10",
     assignedRoleBn: "১০ম তলা (কক্ষ ১০০১–১০২৯)",
     floorKey: "10",
-    weeklyOff: "Monday",
-    weeklyOffBn: "সোমবার",
+    weeklyOff: "Thursday",
+    weeklyOffBn: "বৃহস্পতিবার",
     designatedSubstitute: "Moyna Khatun",
     designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
     substituteId: "760000179",
@@ -294,8 +424,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 11",
     assignedRoleBn: "১১তম তলা (কক্ষ ১১০১–১১২৯)",
     floorKey: "11",
-    weeklyOff: "Tuesday",
-    weeklyOffBn: "মঙ্গলবার",
+    weeklyOff: "Wednesday",
+    weeklyOffBn: "বুধবার",
     designatedSubstitute: "Aymala Khatun",
     designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
     substituteId: "760000171",
@@ -311,8 +441,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 12",
     assignedRoleBn: "১২তম তলা (কক্ষ ১২০১–১২২৯)",
     floorKey: "12",
-    weeklyOff: "Tuesday",
-    weeklyOffBn: "মঙ্গলবার",
+    weeklyOff: "Wednesday",
+    weeklyOffBn: "বুধবার",
     designatedSubstitute: "Monjuara Begum",
     designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
     substituteId: "760000344",
@@ -328,8 +458,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 13",
     assignedRoleBn: "১৩তম তলা (কক্ষ ১৩০১–১৩২৯)",
     floorKey: "13",
-    weeklyOff: "Tuesday",
-    weeklyOffBn: "মঙ্গলবার",
+    weeklyOff: "Wednesday",
+    weeklyOffBn: "বুধবার",
     designatedSubstitute: "Moyna Khatun",
     designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
     substituteId: "760000179",
@@ -345,8 +475,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 14",
     assignedRoleBn: "১৪তম তলা (কক্ষ ১৪০১–১৪২৯)",
     floorKey: "14",
-    weeklyOff: "Wednesday",
-    weeklyOffBn: "বুধবার",
+    weeklyOff: "Tuesday",
+    weeklyOffBn: "মঙ্গলবার",
     designatedSubstitute: "Aymala Khatun",
     designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
     substituteId: "760000171",
@@ -362,8 +492,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 15",
     assignedRoleBn: "১৫তম তলা (কক্ষ ১৫০১–১৫২৯)",
     floorKey: "15",
-    weeklyOff: "Wednesday",
-    weeklyOffBn: "বুধবার",
+    weeklyOff: "Tuesday",
+    weeklyOffBn: "মঙ্গলবার",
     designatedSubstitute: "Monjuara Begum",
     designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
     substituteId: "760000344",
@@ -379,8 +509,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Floor 1",
     assignedRoleBn: "১ম তলা (১৪টি কক্ষ ১০১–১১৪ ও ৪টি অফিস)",
     floorKey: "1",
-    weeklyOff: "Wednesday",
-    weeklyOffBn: "বুধবার",
+    weeklyOff: "Tuesday",
+    weeklyOffBn: "মঙ্গলবার",
     designatedSubstitute: "Moyna Khatun",
     designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
     substituteId: "760000179",
@@ -396,8 +526,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Ground Floor",
     assignedRoleBn: "গ্রাউন্ড ফ্লোর (কমন স্পেস, স্টাডি, নামাজ ও টিভি রুম)",
     floorKey: "G",
-    weeklyOff: "Thursday",
-    weeklyOffBn: "বৃহস্পতিবার",
+    weeklyOff: "Monday",
+    weeklyOffBn: "সোমবার",
     designatedSubstitute: "Aymala Khatun",
     designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
     substituteId: "760000171",
@@ -413,8 +543,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Exterior Front Zone",
     assignedRoleBn: "হলের বাইরের সামনের অংশ (Front Zone)",
     floorKey: "EXT_FRONT",
-    weeklyOff: "Thursday",
-    weeklyOffBn: "বৃহস্পতিবার",
+    weeklyOff: "Monday",
+    weeklyOffBn: "সোমবার",
     designatedSubstitute: "Monjuara Begum",
     designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
     substituteId: "760000344",
@@ -430,8 +560,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Exterior Back Zone",
     assignedRoleBn: "হলের বাইরের পেছনের অংশ (Back Zone)",
     floorKey: "EXT_BACK",
-    weeklyOff: "Thursday",
-    weeklyOffBn: "বৃহস্পতিবার",
+    weeklyOff: "Monday",
+    weeklyOffBn: "সোমবার",
     designatedSubstitute: "Moyna Khatun",
     designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
     substituteId: "760000179",
@@ -447,8 +577,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Reliever 1 (Covers Sat-Thu)",
     assignedRoleBn: "রিলিভার-১ (শনি: ২য়, রবি: ৫ম, সোম: ৮ম, মঙ্গল: ১১তম, বুধ: ১৪তম, বৃহঃ: গ্রাউন্ড ফ্লোর)",
     floorKey: "REL_1",
-    weeklyOff: "Friday",
-    weeklyOffBn: "শুক্রবার",
+    weeklyOff: "Sunday",
+    weeklyOffBn: "রবিবার",
     designatedSubstitute: "Regular Floor Staff",
     designatedSubstituteBn: "শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন",
     substituteId: "ALL_REGULAR",
@@ -464,8 +594,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Reliever 2 (Covers Sat-Thu)",
     assignedRoleBn: "রিলিভার-২ (শনি: ৩য়, রবি: ৬ষ্ঠ, সোম: ৯ম, মঙ্গল: ১২তম, বুধ: ১৫তম, বৃহঃ: সামনের অংশ)",
     floorKey: "REL_2",
-    weeklyOff: "Friday",
-    weeklyOffBn: "শুক্রবার",
+    weeklyOff: "Sunday",
+    weeklyOffBn: "রবিবার",
     designatedSubstitute: "Regular Floor Staff",
     designatedSubstituteBn: "শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন",
     substituteId: "ALL_REGULAR",
@@ -481,8 +611,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Reliever 3 (Covers Sat-Thu)",
     assignedRoleBn: "রিলিভার-৩ (শনি: ৪র্থ, রবি: ৭ম, সোম: ১০ম, মঙ্গল: ১৩তম, বুধ: ১ম তলা, বৃহঃ: পেছনের অংশ)",
     floorKey: "REL_3",
-    weeklyOff: "Friday",
-    weeklyOffBn: "শুক্রবার",
+    weeklyOff: "Sunday",
+    weeklyOffBn: "রবিবার",
     designatedSubstitute: "Regular Floor Staff",
     designatedSubstituteBn: "শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন",
     substituteId: "ALL_REGULAR",
@@ -498,8 +628,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Deep Clean Squad 1",
     assignedRoleBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-১ (গ্রাউন্ড–৫ম তলার সিঁড়ি, পানির ফিল্টার ও ছাদ)",
     floorKey: "SQUAD_1",
-    weeklyOff: "Friday",
-    weeklyOffBn: "শুক্রবার",
+    weeklyOff: "Saturday",
+    weeklyOffBn: "শনিবার",
     designatedSubstitute: "Weekly Schedule",
     designatedSubstituteBn: "শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)",
     substituteId: "SQUAD_ROTATION",
@@ -515,8 +645,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Deep Clean Squad 2",
     assignedRoleBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-২ (৬ষ্ঠ–১০ম তলার সিঁড়ি, ডাস্টবিন ও ছাদ)",
     floorKey: "SQUAD_2",
-    weeklyOff: "Friday",
-    weeklyOffBn: "শুক্রবার",
+    weeklyOff: "Saturday",
+    weeklyOffBn: "শনিবার",
     designatedSubstitute: "Weekly Schedule",
     designatedSubstituteBn: "শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)",
     substituteId: "SQUAD_ROTATION",
@@ -532,8 +662,8 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     assignedRole: "Deep Clean Squad 3",
     assignedRoleBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-৩ (১১তম–১৫তম তলার সিঁড়ি, জরুরি বদলি ও ছাদ)",
     floorKey: "SQUAD_3",
-    weeklyOff: "Friday",
-    weeklyOffBn: "শুক্রবার",
+    weeklyOff: "Saturday",
+    weeklyOffBn: "শনিবার",
     designatedSubstitute: "Weekly Schedule",
     designatedSubstituteBn: "শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)",
     substituteId: "SQUAD_ROTATION",
@@ -542,6 +672,10 @@ export const INITIAL_STAFF_LIST: StaffMember[] = [
     auxiliaryResponsibilityBn: "১১তম–১৫তম তলার ২টি সচল সিঁড়ি (দিনে ২ বার), প্রতিদিন ১টি তলার ওয়াশরুমের জানালা ও এক্সজস্ট ফ্যান, পানির ফিল্টার, বৃহস্পতিবার ছাদ-৩ ও ৪, মাসে ১ দিন ক্যান্টিন"
   }
 ];
+
+/** নির্ধারিত দল: প্রত্যেক কর্মীর নিজস্ব সাপ্তাহিক ছুটি (১৪ নভেম্বর–১৩ ডিসেম্বর ২০২৬-এর মতোই) বহাল;
+ *  কোন পদে ছুটির দিনে কে বদলি করবেন তা assignSubstitutes() স্বয়ংক্রিয়ভাবে ঠিক করে। */
+export const INITIAL_STAFF_LIST: StaffMember[] = assignSubstitutes(BASE_STAFF_LIST);
 
 export const STANDARD_FLOOR_DAILY_ROUTINE: DailyTimeSlot[] = [
   {
@@ -793,7 +927,6 @@ export const AUXILIARY_TASKS_LIST: AuxiliaryTaskItem[] = [
     'সহায়ক কর্মী-১, ২, ৩ এবং সামনের অংশের কর্মী', 'ক্যান্টিনের ডাইনিং, হাত ধোয়ার বেসিন, জানালা ও ফ্যান', 'ক্যান্টিন ও হল সুপারভাইজারের স্বাক্ষর')
 ];
 
-const BENGALI_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
 export function toBengaliNumber(val: number | string): string {
   return String(val).replace(/[0-9]/g, (d) => BENGALI_DIGITS[Number(d)]);
@@ -1211,7 +1344,7 @@ export function getWorkerMonthlyScheduleFromDb(
           isWeeklyOff: true,
           activeWorkerNameBn: worker.nameBn,
           activeWorkerId: worker.employeeId,
-          substituteNoteBn: 'শুক্রবার সাপ্তাহিক ছুটি (সকল তলার নিয়মিত কর্মী কর্মরত থাকেন)',
+          substituteNoteBn: worker.designatedSubstituteBn || `${cal.dayNameBn} সাপ্তাহিক ছুটি`,
           specialTaskBn: 'সাপ্তাহিক ছুটি'
         };
       }
@@ -1219,6 +1352,7 @@ export function getWorkerMonthlyScheduleFromDb(
       const coveredStaff = staffList.find(
         (s) =>
           s.weeklyOff === cal.dayNameEn &&
+          isCoverablePost(s.floorKey) &&
           (s.substituteId === worker.employeeId ||
             s.designatedSubstituteBn.includes(worker.nameBn) ||
             s.designatedSubstitute.includes(worker.name))
@@ -1328,9 +1462,31 @@ export function getWorkerMonthlyScheduleFromDb(
         isWeeklyOff: true,
         activeWorkerNameBn: worker.nameBn,
         activeWorkerId: worker.employeeId,
-        substituteNoteBn: 'শুক্রবার সাপ্তাহিক ছুটি',
+        substituteNoteBn: worker.designatedSubstituteBn || `${cal.dayNameBn} সাপ্তাহিক ছুটি`,
         specialTaskBn: 'সাপ্তাহিক ছুটি'
       };
+    }
+
+    // ছুটিতে থাকা কোনো তলার কর্মীর বদলি হলে সেদিন ওই তলার পূর্ণ রুটিন
+    const coveredStaff = staffList.find(
+      (s) => s.weeklyOff === cal.dayNameEn && isCoverablePost(s.floorKey) && s.substituteId === worker.employeeId
+    );
+    if (coveredStaff) {
+      const coveredFloorSched =
+        floorSchedules[coveredStaff.floorKey] ||
+        generateFloorMonthlySchedule(coveredStaff.floorKey, staffList, enableWeeklyRelieverSwap);
+      const dayEntry = coveredFloorSched.find((d) => d.dateIso === cal.dateIso);
+      if (dayEntry) {
+        return {
+          ...dayEntry,
+          floorKey: worker.floorKey,
+          isWeeklyOff: false,
+          activeWorkerNameBn: worker.nameBn,
+          activeWorkerId: worker.employeeId,
+          substituteNoteBn: `${coveredStaff.assignedRoleBn}-এ বদলি দায়িত্ব (${coveredStaff.nameBn}-এর ছুটি)`,
+          specialTaskBn: `${coveredStaff.assignedRoleBn}-এর প্রাত্যহিক রুটিন ও কক্ষ পরিষ্কার`
+        };
+      }
     }
 
     const stairRange =
@@ -1346,8 +1502,19 @@ export function getWorkerMonthlyScheduleFromDb(
       SQUAD_3: ['11', '12', '13', '14', '15']
     };
     const myFloors = squadFloors[worker.floorKey] || [];
-    const dayPos = WEEK_ORDER_EN.indexOf(cal.dayNameEn);
-    const windowFloor = dayPos >= 0 && dayPos < myFloors.length ? getFloorNameBn(myFloors[dayPos]) : '';
+    // ওয়াশরুমের জানালা/এক্সজস্ট ফ্যান: নিজের কাজের দিনগুলোতে (ছুটি ও বদলির দিন বাদে) তলাগুলো পালাক্রমে ঘোরে,
+    // তাই ছুটির দিন যা-ই হোক প্রতিটি তলা নিয়মিত পালা পায়।
+    const freeDays = WEEK_ORDER_EN.filter(
+      (d) =>
+        d !== worker.weeklyOff &&
+        !staffList.some((s) => s.weeklyOff === d && isCoverablePost(s.floorKey) && s.substituteId === worker.employeeId)
+    );
+    const dayPos = freeDays.indexOf(cal.dayNameEn);
+    const weekNo = Math.floor(Math.max(0, daysBetweenIso(ROTATION_EPOCH, cal.dateIso)) / 7);
+    const windowFloor =
+      dayPos >= 0 && myFloors.length
+        ? getFloorNameBn(myFloors[(weekNo * freeDays.length + dayPos) % myFloors.length])
+        : '';
     const windowTask = windowFloor ? `জানালা ও এক্সজস্ট ফ্যান: ${windowFloor}` : 'বন্ধ (৩য়) সিঁড়ি ঝাড়ু দেওয়া';
 
     const isCanteenDay = cal.dateIso === getCanteenDateIso();
@@ -1997,7 +2164,7 @@ type PostTemplate = Pick<
   'assignedRole' | 'assignedRoleBn' | 'floorKey' | 'weeklyOff' | 'weeklyOffBn' | 'designatedSubstitute' | 'designatedSubstituteBn' | 'substituteId' | 'dutyCategory' | 'dutyCategoryBn' | 'auxiliaryResponsibilityBn'
 >;
 
-/** নতুন দায়িত্ব প্রয়োগ: পদের সব তথ্য (ছুটির দিন, বদলি, কাজ) পদের সাথেই থাকে, শুধু কর্মী বদলায় */
+/** নতুন দায়িত্ব প্রয়োগ: পদের কাজ পদের সাথেই থাকে, শুধু কর্মী বদলায়; সাপ্তাহিক ছুটি কর্মীর নিজের (বদলায় না), বদলি স্বয়ংক্রিয়ভাবে নতুন করে ঠিক হয় */
 export function applyRotation(
   db: SpreadsheetDatabase,
   assignment: Record<number, string>,
@@ -2023,7 +2190,8 @@ export function applyRotation(
   const nextStaff = db.staffList.map((person) => {
     const post = assignment[person.sl] || person.floorKey;
     const t = templates.get(post) || templates.get(person.floorKey)!;
-    const next: StaffMember = { ...person, ...t };
+    // সাপ্তাহিক ছুটি কর্মীর নিজের — নতুন পদে গেলেও একই থাকে
+    const next: StaffMember = { ...person, ...t, weeklyOff: person.weeklyOff, weeklyOffBn: person.weeklyOffBn };
     const oldSub = findOldHolder(t);
     if (oldSub) {
       const nh = newHolder.get(oldSub.floorKey);
@@ -2038,12 +2206,14 @@ export function applyRotation(
     return next;
   });
   nextStaff.sort((a, b) => POST_ORDER.indexOf(a.floorKey) - POST_ORDER.indexOf(b.floorKey));
+  // ছুটি বহাল রেখে প্রতিটি পদের বদলি নতুন করে নির্ধারণ (কোনো পদ বদলিহীন থাকে না)
+  const coveredStaff = assignSubstitutes(nextStaff);
 
   const history = (db.assignmentHistory || []).filter((h) => h.periodStart !== start);
   db.staffList.forEach((s) =>
     history.push({ periodStart: start, periodEnd: end, sl: s.sl, name: s.name, employeeId: s.employeeId, floorKey: s.floorKey, roleBn: s.assignedRoleBn })
   );
-  const moved = changeRosterPeriod({ ...db, staffList: nextStaff, assignmentHistory: history }, newStart, newEnd);
+  const moved = changeRosterPeriod({ ...db, staffList: coveredStaff, assignmentHistory: history }, newStart, newEnd);
   return moved;
 }
 
