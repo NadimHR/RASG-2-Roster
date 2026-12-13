@@ -20,6 +20,10 @@ import {
   getFloorNameBn,
   setActiveRosterPeriod,
   INITIAL_STAFF_LIST,
+  isCoverablePost,
+  getWorkerMonthlyScheduleFromDb,
+  createInitialSpreadsheetDatabase,
+  normalizeDatabase,
 } from '../src/data/rosterData';
 
 type Fail = { floor: string; rule: string; detail: string };
@@ -89,6 +93,53 @@ for (const floor of ALL_FLOOR_KEYS) {
     `floor ${floor.padStart(2)} | pool=${String(N).padStart(2)} step=${cfg.step} ` +
       `cover=${N ? (coverOk ? 'ok' : 'FAIL') : '-'} | never★=${neverStar} | daily=[${daily.join(', ')}]`
   );
+}
+
+// ===== ছুটির দিনের বদলি যাচাই (Rule 6–8) =====
+// 6) প্রতিটি তলা/গ্রাউন্ড/বাইরের পদের ছুটির দিনে একজন বদলি আছেন, যিনি সেদিন নিজে ছুটিতে নন
+// 7) একজন বদলি একই দিনে একাধিক পদে নন
+// 8) প্রতিদিন প্রতিটি পদে কেউ না কেউ কাজ করছেন (কর্মীর ব্যক্তিগত সূচি থেকে যাচাই)
+{
+  const staff = INITIAL_STAFF_LIST;
+  const byId = new Map(staff.map((s) => [s.employeeId, s]));
+  const load: Record<string, string[]> = {};
+  for (const s of staff.filter((x) => isCoverablePost(x.floorKey))) {
+    const sub = byId.get(s.substituteId);
+    if (!sub) {
+      failures.push({ floor: s.floorKey, rule: 'no-cover', detail: `${s.nameBn}-এর ছুটির দিনে (${s.weeklyOffBn}) কোনো বদলি নেই` });
+      continue;
+    }
+    if (sub.weeklyOff === s.weeklyOff) {
+      failures.push({ floor: s.floorKey, rule: 'cover-off', detail: `বদলি ${sub.nameBn} নিজেও ${s.weeklyOffBn} ছুটিতে` });
+    }
+    const key = `${s.weeklyOff}|${sub.employeeId}`;
+    (load[key] ||= []).push(s.floorKey);
+  }
+  for (const [key, posts] of Object.entries(load)) {
+    if (posts.length > 1) {
+      const [day, id] = key.split('|');
+      failures.push({ floor: posts.join(','), rule: 'double-cover', detail: `${byId.get(id)?.nameBn} ${day}-এ একসাথে ${posts.length}টি পদে বদলি` });
+    }
+  }
+  const db = normalizeDatabase(createInitialSpreadsheetDatabase());
+  const sheets = staff.map((w) => ({ w, sched: getWorkerMonthlyScheduleFromDb(w, db, false) }));
+  const days = sheets[0].sched.map((d) => d.dateIso);
+  let gaps = 0;
+  for (const post of staff.filter((x) => isCoverablePost(x.floorKey)).map((x) => x.floorKey)) {
+    for (const date of days) {
+      const holder = sheets.find((x) => x.w.floorKey === post)!;
+      const hd = holder.sched.find((d) => d.dateIso === date)!;
+      if (!hd.isWeeklyOff) continue;
+      const covered = sheets.some(
+        (x) => x.w.floorKey !== post && x.sched.some((d) => d.dateIso === date && !d.isWeeklyOff && (d.substituteNoteBn || '').includes(holder.w.nameBn))
+      );
+      if (!covered) {
+        gaps++;
+        failures.push({ floor: post, rule: 'uncovered-day', detail: `${date}: ${holder.w.nameBn} ছুটিতে, কিন্তু কেউ বদলি হিসেবে কাজ করছেন না` });
+      }
+    }
+  }
+  console.log(`cover   | posts=${staff.filter((x) => isCoverablePost(x.floorKey)).length} days=${days.length} uncovered=${gaps} double=${Object.values(load).filter((p) => p.length > 1).length}`);
 }
 
 console.log('\n' + '='.repeat(60));
