@@ -9,6 +9,7 @@
  *  2) পূর্ণ চক্রে প্রতিটি কক্ষ অন্তত একবার ★ (ফ্যান+জানালা) পায় — "এক সপ্তাহে একবারও ফ্যান+জানালা পায় না" ধরনের বাগ ধরবে।
  *  3) dailyZones ছাড়া কোনো কক্ষ প্রতিদিন কাজ পায় না — "কিছু কক্ষ প্রতিদিন" ধরনের বাগ ধরবে।
  *  4) একই কক্ষ একই দিনে একাধিকবার ★ হয় না / কোনো কক্ষ প্রতিদিন ★ পায় না।
+ *  5) একই দিনে কোনো কক্ষ ★ ও ফ্লোর-ক্লিন — দুই তালিকায় একসাথে থাকে না।
  */
 import {
   ALL_FLOOR_KEYS,
@@ -33,7 +34,9 @@ for (const floor of ALL_FLOOR_KEYS) {
   const label = `${floor} (${getFloorNameBn(floor)})`;
 
   // Rule 1: coprime step/pool
-  if (N > 0 && gcd(cfg.step, N) !== 1) {
+  // সাপ্তাহিক ★-পালাবদলে (১ম তলা) step×(N/slots) চক্রে সব কক্ষ কাভার হলেই যথেষ্ট: gcd(step,N) === slots
+  const coverOk = cfg.weeklyStarAlternation ? gcd(cfg.step, N) === cfg.slots : gcd(cfg.step, N) === 1;
+  if (N > 0 && !coverOk) {
     failures.push({ floor, rule: 'coprime', detail: `step=${cfg.step} ও pool=${N} সহমৌলিক নয় → কিছু কক্ষ কখনো ★ পাবে না` });
   }
 
@@ -45,6 +48,10 @@ for (const floor of ALL_FLOOR_KEYS) {
   const serviceCount: Record<string, number> = {};
   for (const d of sched) {
     const s = (d.starRoom || '').replace(/★/g, '').trim();
+    // Rule 5: একই দিনে একই কক্ষ ★ ও ফ্লোর-ক্লিন দুই তালিকায় থাকবে না
+    if (s && d.morningRooms.map((m) => m.trim()).includes(s)) {
+      failures.push({ floor, rule: 'star-and-floor-same-day', detail: `${d.dateIso}: কক্ষ "${s}" একই দিনে ★ ও ফ্লোর-ক্লিন দুটোতেই` });
+    }
     if (s) {
       starCount[s] = (starCount[s] || 0) + 1;
       serviceCount[s] = (serviceCount[s] || 0) + 1;
@@ -80,7 +87,7 @@ for (const floor of ALL_FLOOR_KEYS) {
   const daily = Object.entries(serviceCount).filter(([, c]) => c >= days).map(([r]) => r);
   console.log(
     `floor ${floor.padStart(2)} | pool=${String(N).padStart(2)} step=${cfg.step} ` +
-      `coprime=${N ? gcd(cfg.step, N) === 1 : '-'} | never★=${neverStar} | daily=[${daily.join(', ')}]`
+      `cover=${N ? (coverOk ? 'ok' : 'FAIL') : '-'} | never★=${neverStar} | daily=[${daily.join(', ')}]`
   );
 }
 

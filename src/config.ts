@@ -14,7 +14,8 @@
 // bound থাকে — কোনো private key বা secret এই রিপোতে রাখা হয় না।
 // ============================================================================
 
-export const APPS_SCRIPT_URL = ''; // ← এখানে আপনার Apps Script /exec লিংক বসান
+export const APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbwggYFM1qu6OqNCs-YWjoKmaPvVawm1uWBdozo17FPi1pNGAhim1BgagQA-HhigAbZC/exec';
 
 export function isAppsScriptConfigured(): boolean {
   return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(APPS_SCRIPT_URL.trim());

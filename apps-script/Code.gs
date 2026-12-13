@@ -20,7 +20,7 @@
 
 var SNAPSHOT_TAB = 'Public_Snapshot';
 var CHUNK = 20000; // অ্যাপের buildPublicSnapshotRows-এর সাথে মিল রেখে
-var SPREADSHEET_ID = ''; // container-bound হলে খালি রাখুন; standalone হলে শিট ID বসান
+var SPREADSHEET_ID = '1vMtQifS7nDNXHq708Uq1FCOIwlaiNtn-nNDKKbOmcgw'; // container-bound হলে খালি রাখুন; standalone হলে শিট ID বসান
 
 function getSS_() {
   var active = SpreadsheetApp.getActiveSpreadsheet();

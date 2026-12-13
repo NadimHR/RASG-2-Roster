@@ -962,6 +962,9 @@ export interface FloorRotationConfig {
   offset: number; // তলাভেদে শুরুর অবস্থান (স্ট্যাগার)
   slots: number; // প্রতিদিন কয়টি কক্ষে কাজ (১টি ★ + বাকিগুলো ফ্লোর-ক্লিন)
   dailyZones: string[]; // যেসব অংশ প্রতিদিন ফ্লোর-ক্লিন হয় (ইচ্ছাকৃতভাবে দৈনিক — validation allowlist)
+  // true হলে দিনের slots-টি কক্ষের মধ্যে ★ সপ্তাহে সপ্তাহে পালাক্রমে ঘোরে (১ম তলা: ১৪ কক্ষ, দিনে ২টি →
+  // প্রতিটি কক্ষ ঠিক প্রতি সপ্তাহে একবার, আর ★ প্রতি ২ সপ্তাহে একবার)। step×(pool/slots) চক্র = ৭ দিন।
+  weeklyStarAlternation?: boolean;
 }
 
 // একমাত্র জায়গা যেখানে তলাভেদে রুম-পুল ঠিক হয়; লজিক/রো আলাদা করে এডিট নয়।
@@ -973,7 +976,10 @@ export function getFloorConfig(floorKey: string): FloorRotationConfig {
   if (floorKey === '1') {
     const res = getRoomsForFloor('1'); // 101..114
     const offices = ['অফিস-১০১ ও অফিস-১০২', 'অফিস-১০৩, অফিস-১০৪ ও লবি'];
-    return { pool: [...res, ...offices], step: 1, offset: 0, slots: 4, dailyZones: offices };
+    // ১৪টি আবাসিক কক্ষ, দিনে ২টি (step=2) → ৭ দিনে প্রতিটি কক্ষ একবার (উপরের তলার মতো সাপ্তাহিক);
+    // ★ সপ্তাহে সপ্তাহে জোড়ার ভেতরে পালাবদল করে → প্রতিটি কক্ষ প্রতি ২ সপ্তাহে একবার ফ্যান+জানালা।
+    // অফিস/লবি প্রতিদিন ফ্লোর-ক্লিন (dailyZones)।
+    return { pool: res, step: 2, offset: 0, slots: 2, dailyZones: offices, weeklyStarAlternation: true };
   }
   const n = Number(floorKey);
   if (!Number.isNaN(n) && n >= 2 && n <= 15) {
@@ -988,15 +994,18 @@ export function rotationForDay(
   idx: number,
   step: number,
   offset: number,
-  slots: number
+  slots: number,
+  starShift = 0
 ): { starRoom: string; floorRooms: string[] } {
   const N = pool.length;
   if (N === 0) return { starRoom: '', floorRooms: [] };
   const base = idx * step + offset;
   const at = (k: number) => pool[(((base + k) % N) + N) % N];
+  const n = Math.min(slots, N);
+  const s = ((starShift % n) + n) % n;
   const floorRooms: string[] = [];
-  for (let j = 1; j <= Math.min(slots - 1, N - 1); j++) floorRooms.push(at(j));
-  return { starRoom: at(0), floorRooms };
+  for (let j = 0; j < n; j++) if (j !== s) floorRooms.push(at(j));
+  return { starRoom: at(s), floorRooms };
 }
 
 export function generateFloorMonthlySchedule(
@@ -1058,11 +1067,10 @@ export function generateFloorMonthlySchedule(
       // এক অভিন্ন নিয়ম: আবাসিক কক্ষ (১০১–১১৪) ও অফিস — সব ইউনিট ★ রোটেশনে ঘোরে,
       // তাই প্রতিটি কক্ষ পূর্ণ চক্রে অন্তত একবার ফ্যান+জানালা পায় (আগের step=2 বাগ ঠিক হলো)।
       const cfg = getFloorConfig('1');
-      const resRooms = getRoomsForFloor('1'); // 101..114
-      const { starRoom } = rotationForDay(cfg.pool, idx, cfg.step, cfg.offset, cfg.slots);
-      const residentialFloorRoom = resRooms[(idx + 1) % resRooms.length];
-      // অফিস/লবি ইচ্ছাকৃতভাবে প্রতিদিন ফ্লোর-ক্লিন (dailyZones), পাশাপাশি তারাও ★ রোটেশনে থাকে।
-      const morningRooms = [residentialFloorRoom, ...cfg.dailyZones];
+      const starShift = cfg.weeklyStarAlternation ? Math.floor(idx / 7) % 2 : 0;
+      const { starRoom, floorRooms } = rotationForDay(cfg.pool, idx, cfg.step, cfg.offset, cfg.slots, starShift);
+      // অফিস/লবি ইচ্ছাকৃতভাবে প্রতিদিন ফ্লোর-ক্লিন (dailyZones)।
+      const morningRooms = [...floorRooms, ...cfg.dailyZones];
 
       return {
         floorKey,
