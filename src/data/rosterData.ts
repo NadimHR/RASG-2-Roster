@@ -107,14 +107,14 @@ export interface SpreadsheetDatabase {
   notices: OfficialNoticesConfig;
 }
 
-export const ROSTER_START_DATE = '2026-11-14';
-export const ROSTER_END_DATE = '2026-12-13';
+export const ROSTER_START_DATE = '2026-12-14';
+export const ROSTER_END_DATE = '2027-01-12';
 
 export const DEFAULT_OFFICIAL_NOTICES: OfficialNoticesConfig = {
   institutionNameBn: 'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি',
-  hallNameBn: 'ছাত্রী হল (RASG-2) • হল প্রশাসন ও ব্যবস্থাপনা বিভাগ',
+  hallNameBn: 'ছাত্রী হল (RASG-2) • মেইনটেন্যান্স সেকশন (DIU)',
   rosterTitleBn: 'পরিচ্ছন্নতা কার্যক্রম ও মাসিক দায়িত্ব বণ্টন সূচি',
-  rosterPeriodBn: '১৪ নভেম্বর ২০২৬ হতে ১৩ ডিসেম্বর ২০২৬ পর্যন্ত',
+  rosterPeriodBn: '১৪ ডিসেম্বর ২০২৬ হতে ১২ জানুয়ারি ২০২৭ পর্যন্ত',
   officeHoursBn: 'সকাল ৭:৩০ মি. হতে বিকাল ৪:৩০ মি. পর্যন্ত',
   doorCardInstructionBn:
     'আবাসিক ছাত্রীদের প্রতি নির্দেশনা: পরিষ্কার করার নির্ধারিত সময়ে কক্ষে কোনো ছাত্রী উপস্থিত না থাকলে পরিচ্ছন্নতাকর্মী কক্ষ পরিষ্কার করবেন না। তবে, ছাত্রীরা হল কর্তৃপক্ষের মাধ্যমে কাউকে উপস্থিত রাখার ব্যবস্থা করলে পরিষ্কার করা হবে। কক্ষে কেউ না থাকার কারণে পরিষ্কার করা সম্ভব না হলে পরবর্তীতে তা আর পরিষ্কার করা হবে না; শুধুমাত্র পরিচ্ছন্নতাকর্মী অন্য কাজে নিযুক্ত থাকলে বা তাঁর কারণে পরিষ্কার করা সম্ভব না হলে পরবর্তী তারিখে তা পরিষ্কার করা হবে। কাজ শেষে সুপারভাইজার তা যাচাই করে স্বাক্ষর করবেন।',
@@ -124,8 +124,8 @@ export const DEFAULT_OFFICIAL_NOTICES: OfficialNoticesConfig = {
     'রক্ষণাবেক্ষণ ও উন্নয়ন কাজের নিয়মাবলি: হলে কোনো মেরামত বা উন্নয়ন কাজের জন্য বহিরাগত কর্মী প্রবেশ করলে নিরাপত্তাকর্মী তাঁদের নির্ধারিত স্থানে নিয়ে যাবেন। এরপর সংশ্লিষ্ট তলার পরিচ্ছন্নতাকর্মী কাজ শেষ হওয়া পর্যন্ত উপস্থিত থেকে তদারকি করবেন এবং কাজ শেষে স্থানটি পরিষ্কার করবেন।',
   emergencyBackupRuleBn:
     'আকস্মিক ছুটি বা অনুপস্থিতির বিকল্প ব্যবস্থা: কোনো তলার নির্ধারিত কর্মী হঠাৎ অসুস্থ বা অনুপস্থিত থাকলে সহায়ক দলের কর্মী (সরিয়া বেগম / মোসাঃ তাসলিমা খাতুন / নবনিযুক্ত কর্মী) তাৎক্ষণিকভাবে ওই তলার প্রাত্যহিক পরিচ্ছন্নতা ও কক্ষ পরিষ্কারের দায়িত্ব পালন করবেন। কোনো অবস্থাতেই কোনো তলার কাজ অসমাপ্ত থাকবে না।',
-  rosterStartDate: '2026-11-14',
-  rosterEndDate: '2026-12-13'
+  rosterStartDate: '2026-12-14',
+  rosterEndDate: '2027-01-12'
 };
 
 export const DOOR_CARD_INSTRUCTION_BN = DEFAULT_OFFICIAL_NOTICES.doorCardInstructionBn;
@@ -135,411 +135,411 @@ export const MAINTENANCE_SUPERVISION_RULE_BN = DEFAULT_OFFICIAL_NOTICES.maintena
 export const INITIAL_STAFF_LIST: StaffMember[] = [
   {
     sl: 1,
-    name: 'Ms. Jarna Akter',
-    nameBn: 'মোসাঃ ঝর্ণা আক্তার',
-    employeeId: '760000270',
-    assignedRole: 'Floor 2',
-    assignedRoleBn: '২য় তলা (কক্ষ ২০১–২২৯)',
-    floorKey: '2',
-    weeklyOff: 'Saturday',
-    weeklyOffBn: 'শনিবার',
-    designatedSubstitute: 'Mst. Mim',
-    designatedSubstituteBn: 'মোসাঃ মিম (রিলিভার-১)',
-    substituteId: '760000199',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '২য় তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Mst. Monsura",
+    nameBn: "মোছাঃ মনছোরা",
+    employeeId: "নিয়োগাধীন",
+    assignedRole: "Floor 2",
+    assignedRoleBn: "২য় তলা (কক্ষ ২০১–২২৯)",
+    floorKey: "2",
+    weeklyOff: "Saturday",
+    weeklyOffBn: "শনিবার",
+    designatedSubstitute: "Aymala Khatun",
+    designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
+    substituteId: "760000171",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "২য় তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 2,
-    name: 'Ms. Mst. Sufia Begum',
-    nameBn: 'মোসাঃ সুফিয়া বেগম',
-    employeeId: '760000267',
-    assignedRole: 'Floor 3',
-    assignedRoleBn: '৩য় তলা (কক্ষ ৩০১–৩২৯)',
-    floorKey: '3',
-    weeklyOff: 'Saturday',
-    weeklyOffBn: 'শনিবার',
-    designatedSubstitute: 'Ms. Nasima Begum',
-    designatedSubstituteBn: 'মোসাঃ নাসিমা বেগম (রিলিভার-২)',
-    substituteId: '760000264',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৩য় তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Ms. Taslima Khatun",
+    nameBn: "মোসাঃ তাসলিমা খাতুন",
+    employeeId: "760000265",
+    assignedRole: "Floor 3",
+    assignedRoleBn: "৩য় তলা (কক্ষ ৩০১–৩২৯)",
+    floorKey: "3",
+    weeklyOff: "Saturday",
+    weeklyOffBn: "শনিবার",
+    designatedSubstitute: "Monjuara Begum",
+    designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
+    substituteId: "760000344",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৩য় তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 3,
-    name: 'Alema Khatun',
-    nameBn: 'আলেমা খাতুন',
-    employeeId: '760000169',
-    assignedRole: 'Floor 4',
-    assignedRoleBn: '৪র্থ তলা (কক্ষ ৪০১–৪২৯)',
-    floorKey: '4',
-    weeklyOff: 'Saturday',
-    weeklyOffBn: 'শনিবার',
-    designatedSubstitute: 'Shrifa Akter',
-    designatedSubstituteBn: 'শরিফা আক্তার (রিলিভার-৩)',
-    substituteId: '760000364',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৪র্থ তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Soriya Begum",
+    nameBn: "সরিয়া বেগম",
+    employeeId: "760000168",
+    assignedRole: "Floor 4",
+    assignedRoleBn: "৪র্থ তলা (কক্ষ ৪০১–৪২৯)",
+    floorKey: "4",
+    weeklyOff: "Saturday",
+    weeklyOffBn: "শনিবার",
+    designatedSubstitute: "Moyna Khatun",
+    designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
+    substituteId: "760000179",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৪র্থ তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 4,
-    name: 'Moyna Khatun',
-    nameBn: 'ময়না খাতুন',
-    employeeId: '760000179',
-    assignedRole: 'Floor 5',
-    assignedRoleBn: '৫ম তলা (কক্ষ ৫০১–৫২৯)',
-    floorKey: '5',
-    weeklyOff: 'Sunday',
-    weeklyOffBn: 'রবিবার',
-    designatedSubstitute: 'Mst. Mim',
-    designatedSubstituteBn: 'মোসাঃ মিম (রিলিভার-১)',
-    substituteId: '760000199',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৫ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Shrifa Akter",
+    nameBn: "শরিফা আক্তার",
+    employeeId: "760000364",
+    assignedRole: "Floor 5",
+    assignedRoleBn: "৫ম তলা (কক্ষ ৫০১–৫২৯)",
+    floorKey: "5",
+    weeklyOff: "Sunday",
+    weeklyOffBn: "রবিবার",
+    designatedSubstitute: "Aymala Khatun",
+    designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
+    substituteId: "760000171",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৫ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 5,
-    name: 'Monjuara Begum',
-    nameBn: 'মঞ্জুয়ারা বেগম',
-    employeeId: '760000344',
-    assignedRole: 'Floor 6',
-    assignedRoleBn: '৬ষ্ঠ তলা (কক্ষ ৬০১–৬২৯)',
-    floorKey: '6',
-    weeklyOff: 'Sunday',
-    weeklyOffBn: 'রবিবার',
-    designatedSubstitute: 'Ms. Nasima Begum',
-    designatedSubstituteBn: 'মোসাঃ নাসিমা বেগম (রিলিভার-২)',
-    substituteId: '760000264',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৬ষ্ঠ তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Ms. Nasima Begum",
+    nameBn: "মোসাঃ নাসিমা বেগম",
+    employeeId: "760000264",
+    assignedRole: "Floor 6",
+    assignedRoleBn: "৬ষ্ঠ তলা (কক্ষ ৬০১–৬২৯)",
+    floorKey: "6",
+    weeklyOff: "Sunday",
+    weeklyOffBn: "রবিবার",
+    designatedSubstitute: "Monjuara Begum",
+    designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
+    substituteId: "760000344",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৬ষ্ঠ তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 6,
-    name: 'Aymala Khatun',
-    nameBn: 'আয়মালা খাতুন',
-    employeeId: '760000171',
-    assignedRole: 'Floor 7',
-    assignedRoleBn: '৭ম তলা (কক্ষ ৭০১–৭২৯)',
-    floorKey: '7',
-    weeklyOff: 'Sunday',
-    weeklyOffBn: 'রবিবার',
-    designatedSubstitute: 'Shrifa Akter',
-    designatedSubstituteBn: 'শরিফা আক্তার (রিলিভার-৩)',
-    substituteId: '760000364',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৭ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Mst. Mim",
+    nameBn: "মোসাঃ মিম",
+    employeeId: "760000199",
+    assignedRole: "Floor 7",
+    assignedRoleBn: "৭ম তলা (কক্ষ ৭০১–৭২৯)",
+    floorKey: "7",
+    weeklyOff: "Sunday",
+    weeklyOffBn: "রবিবার",
+    designatedSubstitute: "Moyna Khatun",
+    designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
+    substituteId: "760000179",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৭ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 7,
-    name: 'Sajuna Akter',
-    nameBn: 'সাজুনা আক্তার',
-    employeeId: '760000178',
-    assignedRole: 'Floor 8',
-    assignedRoleBn: '৮ম তলা (কক্ষ ৮০১–৮২৯)',
-    floorKey: '8',
-    weeklyOff: 'Monday',
-    weeklyOffBn: 'সোমবার',
-    designatedSubstitute: 'Mst. Mim',
-    designatedSubstituteBn: 'মোসাঃ মিম (রিলিভার-১)',
-    substituteId: '760000199',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৮ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Rulia Khatun",
+    nameBn: "রুলিয়া খাতুন",
+    employeeId: "760000177",
+    assignedRole: "Floor 8",
+    assignedRoleBn: "৮ম তলা (কক্ষ ৮০১–৮২৯)",
+    floorKey: "8",
+    weeklyOff: "Monday",
+    weeklyOffBn: "সোমবার",
+    designatedSubstitute: "Aymala Khatun",
+    designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
+    substituteId: "760000171",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৮ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 8,
-    name: 'Mst. Mariom Khatun',
-    nameBn: 'মোসাঃ মরিয়ম খাতুন',
-    employeeId: '760000414',
-    assignedRole: 'Floor 9',
-    assignedRoleBn: '৯ম তলা (কক্ষ ৯০১–৯২৯)',
-    floorKey: '9',
-    weeklyOff: 'Monday',
-    weeklyOffBn: 'সোমবার',
-    designatedSubstitute: 'Ms. Nasima Begum',
-    designatedSubstituteBn: 'মোসাঃ নাসিমা বেগম (রিলিভার-২)',
-    substituteId: '760000264',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৯ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Eyasmin Begum",
+    nameBn: "ইয়াসমিন বেগম",
+    employeeId: "760000084",
+    assignedRole: "Floor 9",
+    assignedRoleBn: "৯ম তলা (কক্ষ ৯০১–৯২৯)",
+    floorKey: "9",
+    weeklyOff: "Monday",
+    weeklyOffBn: "সোমবার",
+    designatedSubstitute: "Monjuara Begum",
+    designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
+    substituteId: "760000344",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৯ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 9,
-    name: 'Asa Khatun Khokela',
-    nameBn: 'আশা খাতুন খোকেলা',
-    employeeId: '760000323',
-    assignedRole: 'Floor 10',
-    assignedRoleBn: '১০ম তলা (কক্ষ ১০০১–১০২৯)',
-    floorKey: '10',
-    weeklyOff: 'Monday',
-    weeklyOffBn: 'সোমবার',
-    designatedSubstitute: 'Shrifa Akter',
-    designatedSubstituteBn: 'শরিফা আক্তার (রিলিভার-৩)',
-    substituteId: '760000364',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '১০ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Mst. Fatema Khatun",
+    nameBn: "মোসাঃ ফাতেমা খাতুন",
+    employeeId: "760000361",
+    assignedRole: "Floor 10",
+    assignedRoleBn: "১০ম তলা (কক্ষ ১০০১–১০২৯)",
+    floorKey: "10",
+    weeklyOff: "Monday",
+    weeklyOffBn: "সোমবার",
+    designatedSubstitute: "Moyna Khatun",
+    designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
+    substituteId: "760000179",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "১০ম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 10,
-    name: 'Sabina Yasmin',
-    nameBn: 'সাবিনা ইয়াসমিন',
-    employeeId: '760000362',
-    assignedRole: 'Floor 11',
-    assignedRoleBn: '১১তম তলা (কক্ষ ১১০১–১১২৯)',
-    floorKey: '11',
-    weeklyOff: 'Tuesday',
-    weeklyOffBn: 'মঙ্গলবার',
-    designatedSubstitute: 'Mst. Mim',
-    designatedSubstituteBn: 'মোসাঃ মিম (রিলিভার-১)',
-    substituteId: '760000199',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '১১তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Ms. Mst. Hana Akther",
+    nameBn: "মোসাঃ হানা আক্তার",
+    employeeId: "760000219",
+    assignedRole: "Floor 11",
+    assignedRoleBn: "১১তম তলা (কক্ষ ১১০১–১১২৯)",
+    floorKey: "11",
+    weeklyOff: "Tuesday",
+    weeklyOffBn: "মঙ্গলবার",
+    designatedSubstitute: "Aymala Khatun",
+    designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
+    substituteId: "760000171",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "১১তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 11,
-    name: 'Mst. Munniara Khatun',
-    nameBn: 'মোসাঃ মুন্নিয়ারা খাতুন',
-    employeeId: '760000269',
-    assignedRole: 'Floor 12',
-    assignedRoleBn: '১২তম তলা (কক্ষ ১২০১–১২২৯)',
-    floorKey: '12',
-    weeklyOff: 'Tuesday',
-    weeklyOffBn: 'মঙ্গলবার',
-    designatedSubstitute: 'Ms. Nasima Begum',
-    designatedSubstituteBn: 'মোসাঃ নাসিমা বেগম (রিলিভার-২)',
-    substituteId: '760000264',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '১২তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Fatema Akter",
+    nameBn: "ফাতেমা আক্তার",
+    employeeId: "760000187",
+    assignedRole: "Floor 12",
+    assignedRoleBn: "১২তম তলা (কক্ষ ১২০১–১২২৯)",
+    floorKey: "12",
+    weeklyOff: "Tuesday",
+    weeklyOffBn: "মঙ্গলবার",
+    designatedSubstitute: "Monjuara Begum",
+    designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
+    substituteId: "760000344",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "১২তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 12,
-    name: 'Ms. Mst. Aduri Khatun',
-    nameBn: 'মোসাঃ আদুরী খাতুন',
-    employeeId: '760000266',
-    assignedRole: 'Floor 13',
-    assignedRoleBn: '১৩তম তলা (কক্ষ ১৩০১–১৩২৯)',
-    floorKey: '13',
-    weeklyOff: 'Tuesday',
-    weeklyOffBn: 'মঙ্গলবার',
-    designatedSubstitute: 'Shrifa Akter',
-    designatedSubstituteBn: 'শরিফা আক্তার (রিলিভার-৩)',
-    substituteId: '760000364',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '১৩তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Ms. Mst. Mabia Khatun",
+    nameBn: "মোসাঃ মাবিয়া খাতুন",
+    employeeId: "760000241",
+    assignedRole: "Floor 13",
+    assignedRoleBn: "১৩তম তলা (কক্ষ ১৩০১–১৩২৯)",
+    floorKey: "13",
+    weeklyOff: "Tuesday",
+    weeklyOffBn: "মঙ্গলবার",
+    designatedSubstitute: "Moyna Khatun",
+    designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
+    substituteId: "760000179",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "১৩তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 13,
-    name: 'Ms. Mst. Mabia Khatun',
-    nameBn: 'মোসাঃ মাবিয়া খাতুন',
-    employeeId: '760000241',
-    assignedRole: 'Floor 14',
-    assignedRoleBn: '১৪তম তলা (কক্ষ ১৪০১–১৪২৯)',
-    floorKey: '14',
-    weeklyOff: 'Wednesday',
-    weeklyOffBn: 'বুধবার',
-    designatedSubstitute: 'Mst. Mim',
-    designatedSubstituteBn: 'মোসাঃ মিম (রিলিভার-১)',
-    substituteId: '760000199',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '১৪তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Ms. Mst. Aduri Khatun",
+    nameBn: "মোসাঃ আদুরী খাতুন",
+    employeeId: "760000266",
+    assignedRole: "Floor 14",
+    assignedRoleBn: "১৪তম তলা (কক্ষ ১৪০১–১৪২৯)",
+    floorKey: "14",
+    weeklyOff: "Wednesday",
+    weeklyOffBn: "বুধবার",
+    designatedSubstitute: "Aymala Khatun",
+    designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
+    substituteId: "760000171",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "১৪তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 14,
-    name: 'Fatema Akter',
-    nameBn: 'ফাতেমা আক্তার',
-    employeeId: '760000187',
-    assignedRole: 'Floor 15',
-    assignedRoleBn: '১৫তম তলা (কক্ষ ১৫০১–১৫২৯)',
-    floorKey: '15',
-    weeklyOff: 'Wednesday',
-    weeklyOffBn: 'বুধবার',
-    designatedSubstitute: 'Ms. Nasima Begum',
-    designatedSubstituteBn: 'মোসাঃ নাসিমা বেগম (রিলিভার-২)',
-    substituteId: '760000264',
-    dutyCategory: 'Residential Floor Cleaner',
-    dutyCategoryBn: 'ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '১৫তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার'
+    name: "Mst. Munniara Khatun",
+    nameBn: "মোসাঃ মুন্নিয়ারা খাতুন",
+    employeeId: "760000269",
+    assignedRole: "Floor 15",
+    assignedRoleBn: "১৫তম তলা (কক্ষ ১৫০১–১৫২৯)",
+    floorKey: "15",
+    weeklyOff: "Wednesday",
+    weeklyOffBn: "বুধবার",
+    designatedSubstitute: "Monjuara Begum",
+    designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
+    substituteId: "760000344",
+    dutyCategory: "Residential Floor Cleaner",
+    dutyCategoryBn: "ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "১৫তম তলার পানির ফিল্টারের বাহ্যিক অংশ পরিষ্কার"
   },
   {
     sl: 15,
-    name: 'Ms. Mst. Hana Akther',
-    nameBn: 'মোসাঃ হানা আক্তার',
-    employeeId: '760000219',
-    assignedRole: 'Floor 1',
-    assignedRoleBn: '১ম তলা (১৪টি কক্ষ ১০১–১১৪ ও ৪টি অফিস)',
-    floorKey: '1',
-    weeklyOff: 'Wednesday',
-    weeklyOffBn: 'বুধবার',
-    designatedSubstitute: 'Shrifa Akter',
-    designatedSubstituteBn: 'শরিফা আক্তার (রিলিভার-৩)',
-    substituteId: '760000364',
-    dutyCategory: 'Residential & Office Floor Cleaner',
-    dutyCategoryBn: '১ম তলা ও অফিস পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৪টি প্রশাসনিক অফিস কক্ষ প্রাত্যহিক পরিষ্কার, অভ্যর্থনা কক্ষ, প্রধান সিঁড়ি ল্যান্ডিং ও পানির ফিল্টার'
+    name: "Sabina Yasmin",
+    nameBn: "সাবিনা ইয়াসমিন",
+    employeeId: "760000362",
+    assignedRole: "Floor 1",
+    assignedRoleBn: "১ম তলা (১৪টি কক্ষ ১০১–১১৪ ও ৪টি অফিস)",
+    floorKey: "1",
+    weeklyOff: "Wednesday",
+    weeklyOffBn: "বুধবার",
+    designatedSubstitute: "Moyna Khatun",
+    designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
+    substituteId: "760000179",
+    dutyCategory: "Residential & Office Floor Cleaner",
+    dutyCategoryBn: "১ম তলা ও অফিস পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৪টি প্রশাসনিক অফিস কক্ষ প্রাত্যহিক পরিষ্কার, অভ্যর্থনা কক্ষ, প্রধান সিঁড়ি ল্যান্ডিং ও পানির ফিল্টার"
   },
   {
     sl: 16,
-    name: 'Mst. Fatema Khatun',
-    nameBn: 'মোসাঃ ফাতেমা খাতুন',
-    employeeId: '760000361',
-    assignedRole: 'Ground Floor',
-    assignedRoleBn: 'গ্রাউন্ড ফ্লোর (কমন স্পেস, স্টাডি, নামাজ ও টিভি রুম)',
-    floorKey: 'G',
-    weeklyOff: 'Thursday',
-    weeklyOffBn: 'বৃহস্পতিবার',
-    designatedSubstitute: 'Mst. Mim',
-    designatedSubstituteBn: 'মোসাঃ মিম (রিলিভার-১)',
-    substituteId: '760000199',
-    dutyCategory: 'Ground Floor & Common Area',
-    dutyCategoryBn: 'গ্রাউন্ড ফ্লোর পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: 'কমন স্পেস, স্টাডি রুম, নামাজের রুম, টিভি রুম ও মূল প্রবেশপথ লবি; রবিবার ও বুধবার সকাল ০৯:৩০–১১:১০ কমন ডাস্টবিন এলাকা (সামনের ও পেছনের কর্মীর সাথে)'
+    name: "Asa Khatun Khokela",
+    nameBn: "আশা খাতুন খোকেলা",
+    employeeId: "760000323",
+    assignedRole: "Ground Floor",
+    assignedRoleBn: "গ্রাউন্ড ফ্লোর (কমন স্পেস, স্টাডি, নামাজ ও টিভি রুম)",
+    floorKey: "G",
+    weeklyOff: "Thursday",
+    weeklyOffBn: "বৃহস্পতিবার",
+    designatedSubstitute: "Aymala Khatun",
+    designatedSubstituteBn: "আয়মালা খাতুন (রিলিভার-১)",
+    substituteId: "760000171",
+    dutyCategory: "Ground Floor & Common Area",
+    dutyCategoryBn: "গ্রাউন্ড ফ্লোর পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "কমন স্পেস, স্টাডি রুম, নামাজের রুম, টিভি রুম ও মূল প্রবেশপথ লবি; রবিবার ও বুধবার সকাল ০৯:৩০–১১:১০ কমন ডাস্টবিন এলাকা (সামনের ও পেছনের কর্মীর সাথে)"
   },
   {
     sl: 17,
-    name: 'Eyasmin Begum',
-    nameBn: 'ইয়াসমিন বেগম',
-    employeeId: '760000084',
-    assignedRole: 'Exterior Front Zone',
-    assignedRoleBn: 'হলের বাইরের সামনের অংশ (Front Zone)',
-    floorKey: 'EXT_FRONT',
-    weeklyOff: 'Thursday',
-    weeklyOffBn: 'বৃহস্পতিবার',
-    designatedSubstitute: 'Ms. Nasima Begum',
-    designatedSubstituteBn: 'মোসাঃ নাসিমা বেগম (রিলিভার-২)',
-    substituteId: '760000264',
-    dutyCategory: 'Exterior & Landscape Specialist',
-    dutyCategoryBn: 'বহির্ভাগ পরিচ্ছন্নতাকর্মী (সামনের অংশ)',
-    auxiliaryResponsibilityBn: 'হলের সামনের প্রাঙ্গণ, বাগান ও চলাচলের পথ; রবিবার ও বুধবার সকাল ০৯:৩০–১১:১০ কমন ডাস্টবিন এলাকা (পেছনের ও গ্রাউন্ড ফ্লোরের কর্মীর সাথে)'
+    name: "Mst. Mariom Khatun",
+    nameBn: "মোসাঃ মরিয়ম খাতুন",
+    employeeId: "760000414",
+    assignedRole: "Exterior Front Zone",
+    assignedRoleBn: "হলের বাইরের সামনের অংশ (Front Zone)",
+    floorKey: "EXT_FRONT",
+    weeklyOff: "Thursday",
+    weeklyOffBn: "বৃহস্পতিবার",
+    designatedSubstitute: "Monjuara Begum",
+    designatedSubstituteBn: "মঞ্জুয়ারা বেগম (রিলিভার-২)",
+    substituteId: "760000344",
+    dutyCategory: "Exterior & Landscape Specialist",
+    dutyCategoryBn: "বহির্ভাগ পরিচ্ছন্নতাকর্মী (সামনের অংশ)",
+    auxiliaryResponsibilityBn: "হলের সামনের প্রাঙ্গণ, বাগান ও চলাচলের পথ; রবিবার ও বুধবার সকাল ০৯:৩০–১১:১০ কমন ডাস্টবিন এলাকা (পেছনের ও গ্রাউন্ড ফ্লোরের কর্মীর সাথে)"
   },
   {
     sl: 18,
-    name: 'Rulia Khatun',
-    nameBn: 'রুলিয়া খাতুন',
-    employeeId: '760000177',
-    assignedRole: 'Exterior Back Zone',
-    assignedRoleBn: 'হলের বাইরের পেছনের অংশ (Back Zone)',
-    floorKey: 'EXT_BACK',
-    weeklyOff: 'Thursday',
-    weeklyOffBn: 'বৃহস্পতিবার',
-    designatedSubstitute: 'Shrifa Akter',
-    designatedSubstituteBn: 'শরিফা আক্তার (রিলিভার-৩)',
-    substituteId: '760000364',
-    dutyCategory: 'Exterior & Drainage Specialist',
-    dutyCategoryBn: 'বহির্ভাগ পরিচ্ছন্নতাকর্মী (পেছনের অংশ)',
-    auxiliaryResponsibilityBn: 'হলের পেছনের প্রাঙ্গণ ও ড্রেন; রবিবার ও বুধবার সকাল ০৯:৩০–১১:১০ কমন ডাস্টবিন এলাকা (সামনের ও গ্রাউন্ড ফ্লোরের কর্মীর সাথে)'
+    name: "Sajuna Akter",
+    nameBn: "সাজুনা আক্তার",
+    employeeId: "760000178",
+    assignedRole: "Exterior Back Zone",
+    assignedRoleBn: "হলের বাইরের পেছনের অংশ (Back Zone)",
+    floorKey: "EXT_BACK",
+    weeklyOff: "Thursday",
+    weeklyOffBn: "বৃহস্পতিবার",
+    designatedSubstitute: "Moyna Khatun",
+    designatedSubstituteBn: "ময়না খাতুন (রিলিভার-৩)",
+    substituteId: "760000179",
+    dutyCategory: "Exterior & Drainage Specialist",
+    dutyCategoryBn: "বহির্ভাগ পরিচ্ছন্নতাকর্মী (পেছনের অংশ)",
+    auxiliaryResponsibilityBn: "হলের পেছনের প্রাঙ্গণ ও ড্রেন; রবিবার ও বুধবার সকাল ০৯:৩০–১১:১০ কমন ডাস্টবিন এলাকা (সামনের ও গ্রাউন্ড ফ্লোরের কর্মীর সাথে)"
   },
   {
     sl: 19,
-    name: 'Mst. Mim',
-    nameBn: 'মোসাঃ মিম',
-    employeeId: '760000199',
-    assignedRole: 'Reliever 1 (Covers Sat-Thu)',
-    assignedRoleBn: 'রিলিভার-১ (শনি: ২য়, রবি: ৫ম, সোম: ৮ম, মঙ্গল: ১১তম, বুধ: ১৪তম, বৃহঃ: গ্রাউন্ড ফ্লোর)',
-    floorKey: 'REL_1',
-    weeklyOff: 'Friday',
-    weeklyOffBn: 'শুক্রবার',
-    designatedSubstitute: 'Regular Floor Staff',
-    designatedSubstituteBn: 'শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন',
-    substituteId: 'ALL_REGULAR',
-    dutyCategory: 'Reliever Pool',
-    dutyCategoryBn: 'রিলিভার কর্মী (বদলি দায়িত্ব)',
-    auxiliaryResponsibilityBn: 'সপ্তাহে ৬ দিন ছুটিতে থাকা ৬ জন তলার কর্মীর পূর্ণাঙ্গ প্রাত্যহিক দায়িত্ব পালন (২য়, ৫ম, ৮ম, ১১তম, ১৪তম ও গ্রাউন্ড ফ্লোর)'
+    name: "Aymala Khatun",
+    nameBn: "আয়মালা খাতুন",
+    employeeId: "760000171",
+    assignedRole: "Reliever 1 (Covers Sat-Thu)",
+    assignedRoleBn: "রিলিভার-১ (শনি: ২য়, রবি: ৫ম, সোম: ৮ম, মঙ্গল: ১১তম, বুধ: ১৪তম, বৃহঃ: গ্রাউন্ড ফ্লোর)",
+    floorKey: "REL_1",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
+    designatedSubstitute: "Regular Floor Staff",
+    designatedSubstituteBn: "শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন",
+    substituteId: "ALL_REGULAR",
+    dutyCategory: "Reliever Pool",
+    dutyCategoryBn: "রিলিভার কর্মী (বদলি দায়িত্ব)",
+    auxiliaryResponsibilityBn: "সপ্তাহে ৬ দিন ছুটিতে থাকা ৬ জন তলার কর্মীর পূর্ণাঙ্গ প্রাত্যহিক দায়িত্ব পালন (২য়, ৫ম, ৮ম, ১১তম, ১৪তম ও গ্রাউন্ড ফ্লোর)"
   },
   {
     sl: 20,
-    name: 'Ms. Nasima Begum',
-    nameBn: 'মোসাঃ নাসিমা বেগম',
-    employeeId: '760000264',
-    assignedRole: 'Reliever 2 (Covers Sat-Thu)',
-    assignedRoleBn: 'রিলিভার-২ (শনি: ৩য়, রবি: ৬ষ্ঠ, সোম: ৯ম, মঙ্গল: ১২তম, বুধ: ১৫তম, বৃহঃ: সামনের অংশ)',
-    floorKey: 'REL_2',
-    weeklyOff: 'Friday',
-    weeklyOffBn: 'শুক্রবার',
-    designatedSubstitute: 'Regular Floor Staff',
-    designatedSubstituteBn: 'শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন',
-    substituteId: 'ALL_REGULAR',
-    dutyCategory: 'Reliever Pool',
-    dutyCategoryBn: 'রিলিভার কর্মী (বদলি দায়িত্ব)',
-    auxiliaryResponsibilityBn: 'সপ্তাহে ৬ দিন ছুটিতে থাকা ৬ জন কর্মীর পূর্ণাঙ্গ প্রাত্যহিক দায়িত্ব পালন (৩য়, ৬ষ্ঠ, ৯ম, ১২তম, ১৫তম তলা ও সামনের অংশ)'
+    name: "Monjuara Begum",
+    nameBn: "মঞ্জুয়ারা বেগম",
+    employeeId: "760000344",
+    assignedRole: "Reliever 2 (Covers Sat-Thu)",
+    assignedRoleBn: "রিলিভার-২ (শনি: ৩য়, রবি: ৬ষ্ঠ, সোম: ৯ম, মঙ্গল: ১২তম, বুধ: ১৫তম, বৃহঃ: সামনের অংশ)",
+    floorKey: "REL_2",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
+    designatedSubstitute: "Regular Floor Staff",
+    designatedSubstituteBn: "শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন",
+    substituteId: "ALL_REGULAR",
+    dutyCategory: "Reliever Pool",
+    dutyCategoryBn: "রিলিভার কর্মী (বদলি দায়িত্ব)",
+    auxiliaryResponsibilityBn: "সপ্তাহে ৬ দিন ছুটিতে থাকা ৬ জন কর্মীর পূর্ণাঙ্গ প্রাত্যহিক দায়িত্ব পালন (৩য়, ৬ষ্ঠ, ৯ম, ১২তম, ১৫তম তলা ও সামনের অংশ)"
   },
   {
     sl: 21,
-    name: 'Shrifa Akter',
-    nameBn: 'শরিফা আক্তার',
-    employeeId: '760000364',
-    assignedRole: 'Reliever 3 (Covers Sat-Thu)',
-    assignedRoleBn: 'রিলিভার-৩ (শনি: ৪র্থ, রবি: ৭ম, সোম: ১০ম, মঙ্গল: ১৩তম, বুধ: ১ম তলা, বৃহঃ: পেছনের অংশ)',
-    floorKey: 'REL_3',
-    weeklyOff: 'Friday',
-    weeklyOffBn: 'শুক্রবার',
-    designatedSubstitute: 'Regular Floor Staff',
-    designatedSubstituteBn: 'শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন',
-    substituteId: 'ALL_REGULAR',
-    dutyCategory: 'Reliever Pool',
-    dutyCategoryBn: 'রিলিভার কর্মী (বদলি দায়িত্ব)',
-    auxiliaryResponsibilityBn: 'সপ্তাহে ৬ দিন ছুটিতে থাকা ৬ জন কর্মীর পূর্ণাঙ্গ প্রাত্যহিক দায়িত্ব পালন (৪র্থ, ৭ম, ১০ম, ১৩তম, ১ম তলা ও পেছনের অংশ)'
+    name: "Moyna Khatun",
+    nameBn: "ময়না খাতুন",
+    employeeId: "760000179",
+    assignedRole: "Reliever 3 (Covers Sat-Thu)",
+    assignedRoleBn: "রিলিভার-৩ (শনি: ৪র্থ, রবি: ৭ম, সোম: ১০ম, মঙ্গল: ১৩তম, বুধ: ১ম তলা, বৃহঃ: পেছনের অংশ)",
+    floorKey: "REL_3",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
+    designatedSubstitute: "Regular Floor Staff",
+    designatedSubstituteBn: "শুক্রবার সকল তলার নিয়মিত কর্মী কর্মরত থাকেন",
+    substituteId: "ALL_REGULAR",
+    dutyCategory: "Reliever Pool",
+    dutyCategoryBn: "রিলিভার কর্মী (বদলি দায়িত্ব)",
+    auxiliaryResponsibilityBn: "সপ্তাহে ৬ দিন ছুটিতে থাকা ৬ জন কর্মীর পূর্ণাঙ্গ প্রাত্যহিক দায়িত্ব পালন (৪র্থ, ৭ম, ১০ম, ১৩তম, ১ম তলা ও পেছনের অংশ)"
   },
   {
     sl: 22,
-    name: 'Soriya Begum',
-    nameBn: 'সরিয়া বেগম',
-    employeeId: '760000168',
-    assignedRole: 'Deep Clean Squad 1',
-    assignedRoleBn: 'সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-১ (গ্রাউন্ড–৫ম তলার সিঁড়ি, পানির ফিল্টার ও ছাদ)',
-    floorKey: 'SQUAD_1',
-    weeklyOff: 'Friday',
-    weeklyOffBn: 'শুক্রবার',
-    designatedSubstitute: 'Weekly Schedule',
-    designatedSubstituteBn: 'শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)',
-    substituteId: 'SQUAD_ROTATION',
-    dutyCategory: 'Deep Clean Squad',
-    dutyCategoryBn: 'সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: 'গ্রাউন্ড–৫ম তলার ২টি সচল সিঁড়ি (দিনে ২ বার), প্রতিদিন ১টি তলার ওয়াশরুমের জানালা ও এক্সজস্ট ফ্যান, পানির ফিল্টার, বৃহস্পতিবার ছাদ-১, মাসে ১ দিন ক্যান্টিন'
+    name: "Alema Khatun",
+    nameBn: "আলেমা খাতুন",
+    employeeId: "760000169",
+    assignedRole: "Deep Clean Squad 1",
+    assignedRoleBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-১ (গ্রাউন্ড–৫ম তলার সিঁড়ি, পানির ফিল্টার ও ছাদ)",
+    floorKey: "SQUAD_1",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
+    designatedSubstitute: "Weekly Schedule",
+    designatedSubstituteBn: "শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)",
+    substituteId: "SQUAD_ROTATION",
+    dutyCategory: "Deep Clean Squad",
+    dutyCategoryBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "গ্রাউন্ড–৫ম তলার ২টি সচল সিঁড়ি (দিনে ২ বার), প্রতিদিন ১টি তলার ওয়াশরুমের জানালা ও এক্সজস্ট ফ্যান, পানির ফিল্টার, বৃহস্পতিবার ছাদ-১, মাসে ১ দিন ক্যান্টিন"
   },
   {
     sl: 23,
-    name: 'Ms. Taslima Khatun',
-    nameBn: 'মোসাঃ তাসলিমা খাতুন',
-    employeeId: '760000265',
-    assignedRole: 'Deep Clean Squad 2',
-    assignedRoleBn: 'সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-২ (৬ষ্ঠ–১০ম তলার সিঁড়ি, ডাস্টবিন ও ছাদ)',
-    floorKey: 'SQUAD_2',
-    weeklyOff: 'Friday',
-    weeklyOffBn: 'শুক্রবার',
-    designatedSubstitute: 'Weekly Schedule',
-    designatedSubstituteBn: 'শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)',
-    substituteId: 'SQUAD_ROTATION',
-    dutyCategory: 'Deep Clean Squad',
-    dutyCategoryBn: 'সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '৬ষ্ঠ–১০ম তলার ২টি সচল সিঁড়ি (দিনে ২ বার), প্রতিদিন ১টি তলার ওয়াশরুমের জানালা ও এক্সজস্ট ফ্যান, পানির ফিল্টার, বৃহস্পতিবার ছাদ-২, মাসে ১ দিন ক্যান্টিন'
+    name: "Ms. Mst. Sufia Begum",
+    nameBn: "মোসাঃ সুফিয়া বেগম",
+    employeeId: "760000267",
+    assignedRole: "Deep Clean Squad 2",
+    assignedRoleBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-২ (৬ষ্ঠ–১০ম তলার সিঁড়ি, ডাস্টবিন ও ছাদ)",
+    floorKey: "SQUAD_2",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
+    designatedSubstitute: "Weekly Schedule",
+    designatedSubstituteBn: "শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)",
+    substituteId: "SQUAD_ROTATION",
+    dutyCategory: "Deep Clean Squad",
+    dutyCategoryBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "৬ষ্ঠ–১০ম তলার ২টি সচল সিঁড়ি (দিনে ২ বার), প্রতিদিন ১টি তলার ওয়াশরুমের জানালা ও এক্সজস্ট ফ্যান, পানির ফিল্টার, বৃহস্পতিবার ছাদ-২, মাসে ১ দিন ক্যান্টিন"
   },
   {
     sl: 24,
-    name: 'New Cleaner',
-    nameBn: 'New Cleaner (নবনিযুক্ত কর্মী)',
-    employeeId: 'Pending Recruitment',
-    assignedRole: 'Deep Clean Squad 3',
-    assignedRoleBn: 'সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-৩ (১১তম–১৫তম তলার সিঁড়ি, জরুরি বদলি ও ছাদ)',
-    floorKey: 'SQUAD_3',
-    weeklyOff: 'Friday',
-    weeklyOffBn: 'শুক্রবার',
-    designatedSubstitute: 'Weekly Schedule',
-    designatedSubstituteBn: 'শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)',
-    substituteId: 'SQUAD_ROTATION',
-    dutyCategory: 'Deep Clean Squad',
-    dutyCategoryBn: 'সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী',
-    auxiliaryResponsibilityBn: '১১তম–১৫তম তলার ২টি সচল সিঁড়ি (দিনে ২ বার), প্রতিদিন ১টি তলার ওয়াশরুমের জানালা ও এক্সজস্ট ফ্যান, পানির ফিল্টার, বৃহস্পতিবার ছাদ-৩ ও ৪, মাসে ১ দিন ক্যান্টিন'
+    name: "Ms. Jarna Akter",
+    nameBn: "মোসাঃ ঝর্ণা আক্তার",
+    employeeId: "760000270",
+    assignedRole: "Deep Clean Squad 3",
+    assignedRoleBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-৩ (১১তম–১৫তম তলার সিঁড়ি, জরুরি বদলি ও ছাদ)",
+    floorKey: "SQUAD_3",
+    weeklyOff: "Friday",
+    weeklyOffBn: "শুক্রবার",
+    designatedSubstitute: "Weekly Schedule",
+    designatedSubstituteBn: "শুক্রবার সাপ্তাহিক ছুটি (তলার নিয়মিত কাজ চালু থাকে)",
+    substituteId: "SQUAD_ROTATION",
+    dutyCategory: "Deep Clean Squad",
+    dutyCategoryBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী",
+    auxiliaryResponsibilityBn: "১১তম–১৫তম তলার ২টি সচল সিঁড়ি (দিনে ২ বার), প্রতিদিন ১টি তলার ওয়াশরুমের জানালা ও এক্সজস্ট ফ্যান, পানির ফিল্টার, বৃহস্পতিবার ছাদ-৩ ও ৪, মাসে ১ দিন ক্যান্টিন"
   }
 ];
 
@@ -861,8 +861,8 @@ function buildCalendar(start: string, end: string): RosterCalendarDay[] {
 }
 
 /** চলতি রোস্টারের তারিখগুলো (শুরু ও শেষ তারিখ বদলালে setActiveRosterPeriod দিয়ে নতুন করে তৈরি হয়) */
-export const ROSTER_CALENDAR_DAYS: RosterCalendarDay[] = buildCalendar('2026-11-14', '2026-12-13');
-let activePeriodKey = '2026-11-14|2026-12-13';
+export const ROSTER_CALENDAR_DAYS: RosterCalendarDay[] = buildCalendar('2026-12-14', '2027-01-12');
+let activePeriodKey = '2026-12-14|2027-01-12';
 
 /** শিট থেকে আসা তারিখ (2026-11-14 / 14/11/2026 / 11/14/2026) → 'YYYY-MM-DD' */
 export function toIsoDateLoose(v: string): string {
@@ -943,14 +943,78 @@ export function getRoomsForFloor(floorKey: string): string[] {
   return [];
 }
 
+/* ===================== একক (shared) পালাবদল নিয়ম ===================== */
+// সব তলা একই নিয়মে চলে: প্রতিদিন step ধাপ এগিয়ে ★ (ফ্যান+জানালা) কক্ষ নির্বাচিত হয়,
+// পরের (slots-1)টি কক্ষ সেদিনের ফ্লোর-ক্লিন। step ও পুলের দৈর্ঘ্য পরস্পর সহমৌলিক (coprime)
+// হলে প্রতিটি কক্ষ পূর্ণ চক্রে ঠিক একবার ★ পায় — এটাই মূল নিয়মের নিশ্চয়তা।
+export function gcd(a: number, b: number): number {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) {
+    [a, b] = [b, a % b];
+  }
+  return a;
+}
+
+export interface FloorRotationConfig {
+  pool: string[]; // যে কক্ষ/জোনগুলো ★ রোটেশনে ঘোরে (প্রত্যেকে চক্রে একবার ফ্যান+জানালা)
+  step: number; // প্রতিদিন কত ধাপ এগোবে (pool.length-এর সাথে coprime হতে হবে)
+  offset: number; // তলাভেদে শুরুর অবস্থান (স্ট্যাগার)
+  slots: number; // প্রতিদিন কয়টি কক্ষে কাজ (১টি ★ + বাকিগুলো ফ্লোর-ক্লিন)
+  dailyZones: string[]; // যেসব অংশ প্রতিদিন ফ্লোর-ক্লিন হয় (ইচ্ছাকৃতভাবে দৈনিক — validation allowlist)
+  // true হলে দিনের slots-টি কক্ষের মধ্যে ★ সপ্তাহে সপ্তাহে পালাক্রমে ঘোরে (১ম তলা: ১৪ কক্ষ, দিনে ২টি →
+  // প্রতিটি কক্ষ ঠিক প্রতি সপ্তাহে একবার, আর ★ প্রতি ২ সপ্তাহে একবার)। step×(pool/slots) চক্র = ৭ দিন।
+  weeklyStarAlternation?: boolean;
+}
+
+// একমাত্র জায়গা যেখানে তলাভেদে রুম-পুল ঠিক হয়; লজিক/রো আলাদা করে এডিট নয়।
+export function getFloorConfig(floorKey: string): FloorRotationConfig {
+  if (floorKey === 'G') {
+    const zones = getRoomsForFloor('G');
+    return { pool: zones, step: 1, offset: 0, slots: 4, dailyZones: zones };
+  }
+  if (floorKey === '1') {
+    const res = getRoomsForFloor('1'); // 101..114
+    const offices = ['অফিস-১০১ ও অফিস-১০২', 'অফিস-১০৩, অফিস-১০৪ ও লবি'];
+    // ১৪টি আবাসিক কক্ষ, দিনে ২টি (step=2) → ৭ দিনে প্রতিটি কক্ষ একবার (উপরের তলার মতো সাপ্তাহিক);
+    // ★ সপ্তাহে সপ্তাহে জোড়ার ভেতরে পালাবদল করে → প্রতিটি কক্ষ প্রতি ২ সপ্তাহে একবার ফ্যান+জানালা।
+    // অফিস/লবি প্রতিদিন ফ্লোর-ক্লিন (dailyZones)।
+    return { pool: res, step: 2, offset: 0, slots: 2, dailyZones: offices, weeklyStarAlternation: true };
+  }
+  const n = Number(floorKey);
+  if (!Number.isNaN(n) && n >= 2 && n <= 15) {
+    return { pool: getRoomsForFloor(floorKey), step: 4, offset: (n - 1) * 2, slots: 4, dailyZones: [] };
+  }
+  return { pool: [], step: 1, offset: 0, slots: 4, dailyZones: [] };
+}
+
+// একদিনের ★ কক্ষ ও ফ্লোর-ক্লিন কক্ষগুলো — সব তলার জন্য এই একটিই ফাংশন।
+export function rotationForDay(
+  pool: string[],
+  idx: number,
+  step: number,
+  offset: number,
+  slots: number,
+  starShift = 0
+): { starRoom: string; floorRooms: string[] } {
+  const N = pool.length;
+  if (N === 0) return { starRoom: '', floorRooms: [] };
+  const base = idx * step + offset;
+  const at = (k: number) => pool[(((base + k) % N) + N) % N];
+  const n = Math.min(slots, N);
+  const s = ((starShift % n) + n) % n;
+  const floorRooms: string[] = [];
+  for (let j = 0; j < n; j++) if (j !== s) floorRooms.push(at(j));
+  return { starRoom: at(s), floorRooms };
+}
+
 export function generateFloorMonthlySchedule(
   floorKey: string,
   staffList: StaffMember[],
   enableWeeklyRelieverSwap = false
 ): DayScheduleEntry[] {
   const regularCleaner = staffList.find((s) => s.floorKey === floorKey);
-  const floorNum = Number(floorKey);
-  const floorOffset = Number.isNaN(floorNum) ? 0 : (floorNum - 1) * 2;
+  // তলার অবস্থান/অফসেট এখন getFloorConfig() থেকে আসে — আলাদা হিসাব লাগে না।
 
   return ROSTER_CALENDAR_DAYS.map((cal) => {
     // মেয়াদ বদলালেও কক্ষের পালা যেন ধারাবাহিক থাকে, তাই নির্দিষ্ট শুরুর তারিখ থেকে দিন গোনা
@@ -1000,15 +1064,13 @@ export function generateFloorMonthlySchedule(
     }
 
     if (floorKey === '1') {
-      const resRooms = getRoomsForFloor('1');
-      const resA = resRooms[(idx * 2) % 14];
-      const resB = resRooms[(idx * 2 + 1) % 14];
-      const starRoom = resB;
-      const morningRooms = [
-        resA,
-        'অফিস-১০১ ও অফিস-১০২',
-        'অফিস-১০৩, অফিস-১০৪ ও লবি'
-      ];
+      // এক অভিন্ন নিয়ম: আবাসিক কক্ষ (১০১–১১৪) ও অফিস — সব ইউনিট ★ রোটেশনে ঘোরে,
+      // তাই প্রতিটি কক্ষ পূর্ণ চক্রে অন্তত একবার ফ্যান+জানালা পায় (আগের step=2 বাগ ঠিক হলো)।
+      const cfg = getFloorConfig('1');
+      const starShift = cfg.weeklyStarAlternation ? Math.floor(idx / 7) % 2 : 0;
+      const { starRoom, floorRooms } = rotationForDay(cfg.pool, idx, cfg.step, cfg.offset, cfg.slots, starShift);
+      // অফিস/লবি ইচ্ছাকৃতভাবে প্রতিদিন ফ্লোর-ক্লিন (dailyZones)।
+      const morningRooms = [...floorRooms, ...cfg.dailyZones];
 
       return {
         floorKey,
@@ -1031,10 +1093,9 @@ export function generateFloorMonthlySchedule(
 
     const rooms = getRoomsForFloor(floorKey);
     if (rooms.length === 29) {
-      const starIdx = (idx * 4 + floorOffset) % 29;
-      const m1Idx = (idx * 4 + 1 + floorOffset) % 29;
-      const m2Idx = (idx * 4 + 2 + floorOffset) % 29;
-      const m3Idx = (idx * 4 + 3 + floorOffset) % 29;
+      // ২য়–১৫তম তলা: একই shared নিয়ম (step=4, pool=29; gcd(4,29)=1 তাই প্রতিটি কক্ষ চক্রে একবার ★)।
+      const cfg = getFloorConfig(floorKey);
+      const { starRoom, floorRooms } = rotationForDay(cfg.pool, idx, cfg.step, cfg.offset, cfg.slots);
 
       const shoeStart = ((idx % 6) * 5) + 1;
       const shoeEnd = Math.min(29, shoeStart + 4);
@@ -1048,8 +1109,8 @@ export function generateFloorMonthlySchedule(
         dayNameEn: cal.dayNameEn,
         dayNameBn: cal.dayNameBn,
         weekNumber: cal.weekNumber,
-        morningRooms: [rooms[m1Idx], rooms[m2Idx], rooms[m3Idx]],
-        starRoom: rooms[starIdx],
+        morningRooms: floorRooms,
+        starRoom,
         isWeeklyOff: isRegularOff,
         activeWorkerNameBn,
         activeWorkerId,

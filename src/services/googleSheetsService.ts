@@ -24,6 +24,7 @@ import {
   generatePdfDownloadLinks,
   toBengaliNumber
 } from '../data/rosterData';
+import { APPS_SCRIPT_URL, isAppsScriptConfigured } from '../config';
 
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
 
@@ -419,6 +420,62 @@ export async function loadPublicSnapshot(spreadsheetId: string): Promise<{ db: S
   if (!parsed?.db?.staffList?.length) return null;
   return { db: parsed.db as SpreadsheetDatabase, savedAt: parsed.savedAt || '' };
 }
+
+/* ===================== স্থায়ী সংযোগ: Apps Script Web App =====================
+ * overtime / hr-evaluation-portal-এর মতোই: একটিমাত্র /exec URL (src/config.ts) দিয়ে
+ * লগইন ছাড়াই পড়া-লেখা হয়; স্ক্রিপ্ট নিজের অনুমোদনে শিটে কাজ করে। কোনো ব্যর্থতায়
+ * নিঃশব্দে পুরোনো/বাসি ডাটায় ফিরে যায় না — error throw করে, UI স্পষ্ট বার্তা দেখায়।
+ * ========================================================================== */
+
+class SheetSyncError extends Error {}
+
+async function appsScriptFetch(init: RequestInit & { query?: string }): Promise<any> {
+  if (!isAppsScriptConfigured()) {
+    throw new SheetSyncError('Apps Script URL কনফিগার করা নেই (src/config.ts → APPS_SCRIPT_URL)।');
+  }
+  const url = APPS_SCRIPT_URL.trim() + (init.query || '');
+  let res: Response;
+  try {
+    res = await fetch(url, { cache: 'no-store', redirect: 'follow', ...init });
+  } catch (e: any) {
+    throw new SheetSyncError(`শিট সার্ভারে পৌঁছানো যায়নি (নেটওয়ার্ক): ${e?.message || e}`);
+  }
+  const text = await res.text();
+  if (!res.ok) throw new SheetSyncError(`শিট সার্ভার HTTP ${res.status} দিয়েছে।`);
+  // Apps Script ভুলভাবে ডিপ্লয় হলে JSON-এর বদলে HTML লগইন পেজ আসে — সেটাই ধরি।
+  let parsed: any;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new SheetSyncError(
+      'শিট সার্ভার JSON-এর বদলে HTML দিয়েছে। Apps Script "Execute as: Me" ও "Who has access: Anyone" হিসেবে ডিপ্লয় হয়েছে কিনা দেখুন।'
+    );
+  }
+  if (parsed && parsed.error) throw new SheetSyncError(`শিট সার্ভার ত্রুটি: ${parsed.error}`);
+  return parsed;
+}
+
+/** স্থায়ী সংযোগ থেকে পুরো ডাটাবেস পড়া (সবার জন্য, লগইন ছাড়াই)। ব্যর্থ হলে throw করে। */
+export async function loadDbViaAppsScript(): Promise<{ db: SpreadsheetDatabase; savedAt: string }> {
+  const parsed = await appsScriptFetch({ method: 'GET', query: '?action=load&t=' + Date.now() });
+  if (!parsed?.db?.staffList?.length) {
+    throw new SheetSyncError('শিটে কোনো রোস্টার ডাটা পাওয়া যায়নি (খালি Public_Snapshot)।');
+  }
+  return { db: parsed.db as SpreadsheetDatabase, savedAt: parsed.savedAt || '' };
+}
+
+/** স্থায়ী সংযোগে পুরো ডাটাবেস সেভ করা (অ্যাডমিন)। স্ক্রিপ্ট নিজেই শিটে লেখে — OAuth লাগে না। */
+export async function saveDbViaAppsScript(db: SpreadsheetDatabase): Promise<{ savedAt: string }> {
+  const parsed = await appsScriptFetch({
+    method: 'POST',
+    // Apps Script POST: text/plain এড়ায় CORS preflight, doPost এ e.postData.contents পাওয়া যায়।
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'save', db }),
+  });
+  return { savedAt: parsed?.savedAt || new Date().toISOString() };
+}
+
+export { SheetSyncError };
 
 /** অ্যাডমিন শিট থেকে লোড করার পর শুধু পাবলিক কপি হালনাগাদ করা */
 export async function writePublicSnapshot(spreadsheetId: string, db: SpreadsheetDatabase): Promise<void> {
