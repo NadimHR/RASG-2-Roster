@@ -105,7 +105,12 @@ export interface SpreadsheetDatabase {
   floorSchedules: Record<string, DayScheduleEntry[]>; // keyed by 'G', '1'..'15'
   auxiliaryTasks: AuxiliaryTaskItem[];
   notices: OfficialNoticesConfig;
+  scheduleRuleVersion?: number; // কোন নিয়মে floorSchedules তৈরি — পুরোনো নিয়মের সংরক্ষিত সূচি স্বয়ংক্রিয়ভাবে নতুন করে তৈরি হয়
 }
+
+/** কক্ষ-পরিষ্কার নিয়মের সংস্করণ। নিয়ম বদলালে এটি বাড়ালে শিটে রাখা পুরোনো সূচি নিজে থেকেই নতুন নিয়মে তৈরি হবে।
+ *  ২ = প্রতিটি কক্ষ মাসে ৩ দিন সাধারণ + ১ দিন ★; গ্রাউন্ডের হল প্রতিদিন, ★ মাসে ১ দিন */
+export const SCHEDULE_RULE_VERSION = 2;
 
 export const ROSTER_START_DATE = '2026-12-14';
 export const ROSTER_END_DATE = '2027-01-12';
@@ -851,7 +856,7 @@ export const ROLE_SPECIFIC_DAILY_NOTES: Record<string, { titleBn: string; summar
   '1': {
     titleBn: '১ম তলার কর্মীর প্রাত্যহিক কার্যসূচি (১৪টি আবাসিক কক্ষ ও ৪টি অফিস কক্ষ)',
     summaryBn:
-      '১ম তলায় ১৪টি আবাসিক কক্ষ (১০১–১১৪) এবং ৪টি প্রশাসনিক অফিস রয়েছে। নিয়ম অনুযায়ী ১ম তলার আবাসিক কক্ষগুলো অন্য তলার (২৯ কক্ষের) চেয়ে বেশিবার পরিষ্কার করা যাবে না। তাই প্রতিদিন ২টি আবাসিক কক্ষ পরিষ্কার করা হবে এবং বাকি সময়ে ৪টি অফিস কক্ষ, অভ্যর্থনা লবি ও প্রধান সিঁড়ি ল্যান্ডিং পরিষ্কার করা হবে:',
+      '১ম তলায় ১৪টি আবাসিক কক্ষ (১০১–১১৪) এবং ৪টি প্রশাসনিক অফিস রয়েছে। নিয়ম অনুযায়ী ১ম তলার আবাসিক কক্ষগুলো অন্য তলার (২৯ কক্ষের) চেয়ে বেশিবার পরিষ্কার করা যাবে না। তাই দিনে ১–২টি আবাসিক কক্ষ পরিষ্কার করা হবে (প্রতিটি কক্ষ মাসে ৩ দিন সাধারণ + ১ দিন ★) এবং বাকি সময়ে ৪টি অফিস কক্ষ, অভ্যর্থনা লবি ও প্রধান সিঁড়ি ল্যান্ডিং পরিষ্কার করা হবে:',
     slotsOverrideBn: [
       { timeBn: '০৭:৩০–০৯:০০', workBn: 'টাস্ক ১: ১ম তলার করিডোর, ময়লার ঝুড়ি ও বালতি পরিষ্কার, ঝাড়ু দেওয়া ও মোছা এবং ৪টি অফিসের সামনের লবি পরিষ্কার' },
       { timeBn: '০৯:০০–০৯:৩০', workBn: 'সকালের নাস্তার বিরতি' },
@@ -1141,13 +1146,108 @@ export function rotationForDay(
   return { starRoom: at(s), floorRooms };
 }
 
+/* ===================== মাসিক কক্ষ পরিষ্কার পরিকল্পনা (সব তলার একক নিয়ম) =====================
+ * নিয়ম: প্রতিটি আবাসিক কক্ষ এক মেয়াদে (৩০ দিন) ঠিক ৪ দিন পরিষ্কার হবে —
+ *   ৩ দিন সাধারণ পরিষ্কার (ফ্যান ছাড়া) + ১ দিন ★ (ফ্যান ও জানালাসহ)। মাসে ৪ দিনের বেশি নয়।
+ * ৪টি পরিদর্শন সমান ব্যবধানে (প্রায় ৭–৮ দিন পরপর) ছড়ানো; এক দিনে সর্বোচ্চ ১টি ★ কক্ষ।
+ * সকালের নির্ধারিত কক্ষ-স্লট পূর্ণ হলে যেদিন ★ কক্ষ নেই সেদিন বিকালের স্লটে সাধারণ কক্ষ হয়।
+ * গ্রাউন্ড ফ্লোরের ৪টি কমন হল: প্রতিদিন মেঝে পরিষ্কার, প্রতিটি হল মাসে ১ দিন ★ (ফ্যান ও জানালা)।
+ * ========================================================================================== */
+export interface MonthlyRoomPlan {
+  regular: string[][]; // দিন অনুযায়ী সাধারণ পরিষ্কারের কক্ষ (ফ্যান ছাড়া)
+  star: string[]; // দিন অনুযায়ী ★ কক্ষ ('' = সেদিন নেই)
+}
+
+export const ROOM_VISITS_PER_PERIOD = 4; // ৩ সাধারণ + ১ ★
+
+export function planMonthlyRoomVisits(
+  rooms: string[],
+  days: number,
+  morningSlots: number,
+  rotate = 0
+): MonthlyRoomPlan {
+  const N = rooms.length;
+  const regular: string[][] = Array.from({ length: days }, () => []);
+  const star: string[] = Array.from({ length: days }, () => '');
+  if (!N || !days) return { regular, star };
+  const order = rooms.map((_, i) => rooms[(i + rotate) % N]);
+  // প্রতিদিন সর্বোচ্চ (সকালের স্লট + বিকালের ১টি স্লট) কক্ষ
+  const V = Math.max(1, Math.min(ROOM_VISITS_PER_PERIOD, Math.floor((days * (morningSlots + 1)) / N)));
+  const total = N * V;
+  const visitDays: number[][] = order.map(() => []);
+  for (let p = 0; p < total; p++) {
+    const k = Math.floor(p / N);
+    const i = p % N;
+    visitDays[i][k] = Math.floor((p * days) / total);
+  }
+  // ★ বণ্টন: প্রতিটি কক্ষের ৪টি দিনের একটিতে, এক দিনে সর্বোচ্চ ১টি (bipartite matching)
+  const dayOwner: number[] = Array(days).fill(-1);
+  const roomStarDay: number[] = Array(N).fill(-1);
+  const pref = (i: number) => {
+    const ds = visitDays[i];
+    const first = i % ds.length; // ★ রাউন্ড কক্ষভেদে ঘোরে, তাই মাসজুড়ে ছড়ানো থাকে
+    return ds.map((_, j) => ds[(first + j) % ds.length]);
+  };
+  const tryRoom = (i: number, seen: boolean[]): boolean => {
+    for (const d of pref(i)) {
+      if (seen[d]) continue;
+      seen[d] = true;
+      if (dayOwner[d] === -1 || tryRoom(dayOwner[d], seen)) {
+        dayOwner[d] = i;
+        roomStarDay[i] = d;
+        return true;
+      }
+    }
+    return false;
+  };
+  for (let i = 0; i < N; i++) tryRoom(i, Array(days).fill(false));
+  order.forEach((room, i) => {
+    visitDays[i].forEach((d) => {
+      if (roomStarDay[i] === d) star[d] = room;
+      else regular[d].push(room);
+    });
+  });
+  // প্রতিদিনের সাধারণ কক্ষ কক্ষ-নম্বর ক্রমে
+  regular.forEach((list) => list.sort((a, b) => rooms.indexOf(a) - rooms.indexOf(b)));
+  return { regular, star };
+}
+
+/** গ্রাউন্ড ফ্লোরের কমন হল: প্রতিটি হল মাসে ১ দিন ★ — ডাস্টবিন দিনে (রবি/বুধ) নয়, সমান ব্যবধানে */
+export function planGroundHallStars(halls: string[], cal: { dayNameEn: string }[]): string[] {
+  const days = cal.length;
+  const star: string[] = Array.from({ length: days }, () => '');
+  const busy = (d: number) => cal[d].dayNameEn === 'Sunday' || cal[d].dayNameEn === 'Wednesday';
+  halls.forEach((h, k) => {
+    const target = Math.floor(((k + 0.5) * days) / halls.length);
+    for (let off = 0; off < days; off++) {
+      for (const d of [target + off, target - off]) {
+        if (d >= 0 && d < days && !star[d] && !busy(d)) {
+          star[d] = h;
+          return;
+        }
+      }
+    }
+  });
+  return star;
+}
+
+function floorRotate(floorKey: string, N: number): number {
+  const n = Number(floorKey);
+  return Number.isNaN(n) ? 0 : ((n - 1) * 7) % Math.max(1, N);
+}
+
 export function generateFloorMonthlySchedule(
   floorKey: string,
   staffList: StaffMember[],
   enableWeeklyRelieverSwap = false
 ): DayScheduleEntry[] {
   const regularCleaner = staffList.find((s) => s.floorKey === floorKey);
-  // তলার অবস্থান/অফসেট এখন getFloorConfig() থেকে আসে — আলাদা হিসাব লাগে না।
+  // মাসিক কক্ষ পরিকল্পনা (মেয়াদের শুরু থেকে) — প্রতিটি কক্ষ ঠিক ৩ দিন সাধারণ + ১ দিন ★
+  const D = ROSTER_CALENDAR_DAYS.length;
+  const resRooms = floorKey === 'G' ? [] : getRoomsForFloor(floorKey);
+  const morningSlots = floorKey === '1' ? 1 : 3;
+  const plan = planMonthlyRoomVisits(resRooms, D, morningSlots, floorRotate(floorKey, resRooms.length));
+  const groundStars = floorKey === 'G' ? planGroundHallStars(getRoomsForFloor('G'), ROSTER_CALENDAR_DAYS) : [];
 
   return ROSTER_CALENDAR_DAYS.map((cal) => {
     // মেয়াদ বদলালেও কক্ষের পালা যেন ধারাবাহিক থাকে, তাই নির্দিষ্ট শুরুর তারিখ থেকে দিন গোনা
@@ -1170,11 +1270,11 @@ export function generateFloorMonthlySchedule(
     }
 
     if (floorKey === 'G') {
-      const zones = ['কমন স্পেস', 'স্টাডি রুম', 'নামাজের রুম', 'টিভি রুম'];
-      const starIdx = idx % 4;
+      const zones = getRoomsForFloor('G');
       const isDustbinDay = cal.dayNameEn === 'Sunday' || cal.dayNameEn === 'Wednesday';
-      const starRoom = isDustbinDay ? '' : zones[starIdx];
-      const morningRooms = zones.filter((_, i) => i !== starIdx);
+      // প্রতিটি হল প্রতিদিন মেঝে পরিষ্কার; মাসে ১ দিন ★ (ফ্যান ও জানালাসহ)
+      const starRoom = groundStars[cal.dayIndex - 1] || '';
+      const morningRooms = zones.filter((z) => z !== starRoom);
       return {
         floorKey,
         dateIso: cal.dateIso,
@@ -1200,10 +1300,11 @@ export function generateFloorMonthlySchedule(
       // এক অভিন্ন নিয়ম: আবাসিক কক্ষ (১০১–১১৪) ও অফিস — সব ইউনিট ★ রোটেশনে ঘোরে,
       // তাই প্রতিটি কক্ষ পূর্ণ চক্রে অন্তত একবার ফ্যান+জানালা পায় (আগের step=2 বাগ ঠিক হলো)।
       const cfg = getFloorConfig('1');
-      const starShift = cfg.weeklyStarAlternation ? Math.floor(idx / 7) % 2 : 0;
-      const { starRoom, floorRooms } = rotationForDay(cfg.pool, idx, cfg.step, cfg.offset, cfg.slots, starShift);
-      // অফিস/লবি ইচ্ছাকৃতভাবে প্রতিদিন ফ্লোর-ক্লিন (dailyZones)।
-      const morningRooms = [...floorRooms, ...cfg.dailyZones];
+      const di = cal.dayIndex - 1;
+      const starRoom = plan.star[di];
+      const [firstRoom, ...extra] = plan.regular[di];
+      // সকালে ১টি আবাসিক কক্ষ, তারপর অফিস/লবি (প্রতিদিন); ★ না থাকলে বিকালের স্লটে বাড়তি সাধারণ কক্ষ
+      const morningRooms = [...(firstRoom ? [firstRoom] : []), ...cfg.dailyZones, ...extra];
 
       return {
         floorKey,
@@ -1226,9 +1327,10 @@ export function generateFloorMonthlySchedule(
 
     const rooms = getRoomsForFloor(floorKey);
     if (rooms.length === 29) {
-      // ২য়–১৫তম তলা: একই shared নিয়ম (step=4, pool=29; gcd(4,29)=1 তাই প্রতিটি কক্ষ চক্রে একবার ★)।
-      const cfg = getFloorConfig(floorKey);
-      const { starRoom, floorRooms } = rotationForDay(cfg.pool, idx, cfg.step, cfg.offset, cfg.slots);
+      // ২য়–১৫তম তলা: মাসিক পরিকল্পনা — প্রতিটি কক্ষ ৩ দিন সাধারণ + ১ দিন ★
+      const di = cal.dayIndex - 1;
+      const starRoom = plan.star[di];
+      const floorRooms = plan.regular[di]; // ৩টি সকালে; ★ না থাকার দিনে ৪র্থটি বিকালের স্লটে
 
       const shoeStart = ((idx % 6) * 5) + 1;
       const shoeEnd = Math.min(29, shoeStart + 4);
@@ -1284,6 +1386,7 @@ export function createInitialSpreadsheetDatabase(): SpreadsheetDatabase {
     floorSchedules,
     auxiliaryTasks: AUXILIARY_TASKS_LIST,
     notices: DEFAULT_OFFICIAL_NOTICES,
+    scheduleRuleVersion: SCHEDULE_RULE_VERSION,
     roleRoutines: DEFAULT_ROLE_ROUTINES
   };
 }
@@ -1579,7 +1682,10 @@ export function getRoomDoorCardScheduleFromDb(
         dateIso: day.dateIso,
         dateDisplayBn: day.dateDisplayBn,
         dayNameBn: day.dayNameBn,
-        timeSlotBn: morningTimeSlots[mIdx] || 'সকাল ১১:৩০ – দুপুর ০১:০০',
+        // ১ম তলায় অফিস-স্লট বাদ দিয়ে গোনা; সকালের স্লটের বাইরে হলে বিকালের (★ না থাকার দিনের) স্লট
+        timeSlotBn:
+          (floorKey === '1' ? (mIdx === 0 ? morningTimeSlots[0] : starTimeSlot) : morningTimeSlots[mIdx]) ||
+          starTimeSlot,
         isStarClean: false,
         workDescriptionBn: 'বারান্দাসহ সম্পূর্ণ কক্ষ ঝাড়ু দেওয়া ও মোছা',
         assignedWorkerBn: day.activeWorkerNameBn
@@ -1813,12 +1919,12 @@ export const DEFAULT_ROLE_ROUTINES: RoleRoutineRow[] = [
   R('G', 'All', '১১:৩০–০১:০০', 'মাসিক সূচির ৩টি কক্ষ — প্রতিটি ২০ মিনিট; প্রতিটির পর ১০ মিনিট ওয়াশরুম জোন দেখা'),
   R('G', 'All', '০১:০০–০২:০০', L),
   R('G', 'All', '০২:০০–০৩:১০', '২টি ওয়াশরুম জোন শুধু পানি দিয়ে ধোয়া এবং করিডোর আবার ঝাড়ু দেওয়া ও ঝুড়ি খালি করা'),
-  R('G', 'All', '০৩:১০–০৪:০০', '★ চিহ্নিত কক্ষের সকল ফ্যান ও জানালা পরিষ্কার এবং মেঝে ঝাড়ু দেওয়া ও মোছা'),
+  R('G', 'All', '০৩:১০–০৪:০০', 'মাসিক সূচিতে ★ থাকলে সেই হলের সকল ফ্যান ও জানালা পরিষ্কার ও মেঝে মোছা; ★ না থাকলে কমন হলগুলো আবার ঝাড়ু দেওয়া ও গুছিয়ে রাখা'),
   R('G', 'All', '০৪:০০–০৪:৩০', 'ওয়াশরুম জোন শেষবার দেখা, সরঞ্জাম ধুয়ে গুছিয়ে রাখা ও সুপারভাইজারকে জানানো'),
   ...DUSTBIN_DAYS.flatMap((d) => [
     R('G', d, '০৯:৩০–১১:১০', 'কমন ডাস্টবিন এলাকা ধুয়ে পরিষ্কার — সামনের ও পেছনের অংশের কর্মীর সাথে'),
     R('G', d, '১১:১০–০১:০০', 'টাস্ক ২: ২টি ওয়াশরুম জোন ও অজুখানা হারপিক ও পরিচ্ছন্নতা সামগ্রী দিয়ে পরিষ্কার'),
-    R('G', d, '০২:০০–০৩:২০', 'মাসিক সূচির ৩টি কক্ষ — প্রতিটি ২০ মিনিট; মাঝে ১০ মিনিট ওয়াশরুম জোন দেখা (এদিন ★ কক্ষ নেই)'),
+    R('G', d, '০২:০০–০৩:২০', '৪টি কমন হল (কমন স্পেস, স্টাডি, নামাজ ও টিভি রুম) ঝাড়ু দেওয়া ও মোছা; মাঝে ১০ মিনিট ওয়াশরুম জোন দেখা (এদিন ★ নেই)'),
     R('G', d, '০৩:২০–০৪:০০', '২টি ওয়াশরুম জোন পানি দিয়ে ধোয়া এবং করিডোর আবার ঝাড়ু দেওয়া')
   ]),
   // ১ম তলা
@@ -2035,7 +2141,7 @@ export function normalizeDatabase(db: SpreadsheetDatabase): SpreadsheetDatabase 
 export function ensureScheduleMatchesPeriod(db: SpreadsheetDatabase): SpreadsheetDatabase {
   const first = ROSTER_CALENDAR_DAYS[0]?.dateIso;
   const last = ROSTER_CALENDAR_DAYS[ROSTER_CALENDAR_DAYS.length - 1]?.dateIso;
-  const ok = ALL_FLOOR_KEYS.every((f) => {
+  const ok = db.scheduleRuleVersion === SCHEDULE_RULE_VERSION && ALL_FLOOR_KEYS.every((f) => {
     const s = db.floorSchedules[f];
     return s && s.length === ROSTER_CALENDAR_DAYS.length && s[0]?.dateIso === first && s[s.length - 1]?.dateIso === last;
   });
@@ -2044,7 +2150,7 @@ export function ensureScheduleMatchesPeriod(db: SpreadsheetDatabase): Spreadshee
   ALL_FLOOR_KEYS.forEach((f) => {
     floorSchedules[f] = generateFloorMonthlySchedule(f, db.staffList, false);
   });
-  return { ...db, floorSchedules };
+  return { ...db, floorSchedules, scheduleRuleVersion: SCHEDULE_RULE_VERSION };
 }
 
 export function changeRosterPeriod(db: SpreadsheetDatabase, start: string, end: string): SpreadsheetDatabase {
