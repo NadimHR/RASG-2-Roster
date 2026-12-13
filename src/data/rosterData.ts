@@ -267,7 +267,7 @@ const BASE_STAFF_LIST: StaffMember[] = [
     sl: 1,
     name: "Mst. Monsura",
     nameBn: "মোছাঃ মনছোরা",
-    employeeId: "নিয়োগাধীন",
+    employeeId: "760000438",
     assignedRole: "Floor 2",
     assignedRoleBn: "২য় তলা (কক্ষ ২০১–২২৯)",
     floorKey: "2",
