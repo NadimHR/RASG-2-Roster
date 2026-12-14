@@ -11,8 +11,10 @@ import {
   syncDatabaseToLinkedSpreadsheet,
   loadFullDatabaseFromSpreadsheet,
   googleSignIn,
-  logout
+  logout,
+  DEFAULT_PUBLIC_SHEET_ID
 } from '../services/googleSheetsService';
+import { isAppsScriptConfigured } from '../config';
 import { User } from 'firebase/auth';
 import {
   FileSpreadsheet,
@@ -456,6 +458,27 @@ export const SpreadsheetAndAppsScriptView: React.FC<SpreadsheetAndAppsScriptView
       )}
 
       {/* Top Google Spreadsheet Live Link Header */}
+      {isAppsScriptConfigured() ? (
+        <section className="bg-white border-2 border-black p-5 space-y-2">
+          <h2 className="text-xl font-bold text-black flex items-center gap-2">
+            <FileSpreadsheet className="w-6 h-6" />
+            <span>Google Sheet সংযোগ: স্থায়ীভাবে সংযুক্ত ✓</span>
+          </h2>
+          <p className="text-sm text-neutral-800">
+            এই পোর্টাল RASG-2 Google Sheet-এর সাথে সবসময় যুক্ত — আলাদা করে সংযোগ বা Google লগইন লাগে না। নিচের তালিকায় যা বদলাবেন তা সাথে
+            সাথে শিটে সংরক্ষিত হয় এবং মাস্টার রোস্টার, কর্মীর শিডিউল ও দরজার কার্ডে চলে আসে।
+          </p>
+          <a
+            href={`https://docs.google.com/spreadsheets/d/${DEFAULT_PUBLIC_SHEET_ID}/edit`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-black bg-white text-black text-xs font-bold hover:bg-neutral-100"
+          >
+            <span>গুগল শিট খুলুন (শুধু দেখার জন্য)</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </section>
+      ) : (
       <section className="bg-white border-2 border-black p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black pb-4">
           <div>
@@ -601,6 +624,7 @@ export const SpreadsheetAndAppsScriptView: React.FC<SpreadsheetAndAppsScriptView
           </div>
         )}
       </section>
+      )}
 
       {/* Multi-Sheet Tabbed Spreadsheet Editor (All 5 Core Sheets of the Database) */}
       <section className="bg-white border-2 border-black">
