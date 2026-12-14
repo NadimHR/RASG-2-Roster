@@ -2132,10 +2132,40 @@ export function normalizeDatabase(db: SpreadsheetDatabase): SpreadsheetDatabase 
     ...db,
     notices,
     roleRoutines,
-    assignmentHistory: db.assignmentHistory || []
+    // আগের মেয়াদের (১৪ নভে–১৩ ডিসে) ইতিহাস না থাকলে যোগ — পরামর্শে কে কোথায় ছিলেন তা জানা থাকে
+    assignmentHistory: (db.assignmentHistory || []).some((h) => h.periodStart === '2026-11-14')
+      ? db.assignmentHistory || []
+      : [...(db.assignmentHistory || []), ...INITIAL_ASSIGNMENT_HISTORY]
   };
   return ensureScheduleMatchesPeriod(next);
 }
+
+/** ১৪ নভেম্বর–১৩ ডিসেম্বর ২০২৬ মেয়াদে কে কোথায় ছিলেন — পরের মাসগুলোর পালাবদল-পরামর্শে ব্যবহৃত হয় */
+export const INITIAL_ASSIGNMENT_HISTORY: AssignmentHistoryRow[] = [
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 1, name: "Ms. Jarna Akter", employeeId: '760000270', floorKey: '2', roleBn: "২য় তলা (কক্ষ ২০১–২২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 2, name: "Ms. Mst. Sufia Begum", employeeId: '760000267', floorKey: '3', roleBn: "৩য় তলা (কক্ষ ৩০১–৩২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 3, name: "Alema Khatun", employeeId: '760000169', floorKey: '4', roleBn: "৪র্থ তলা (কক্ষ ৪০১–৪২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 4, name: "Moyna Khatun", employeeId: '760000179', floorKey: '5', roleBn: "৫ম তলা (কক্ষ ৫০১–৫২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 5, name: "Monjuara Begum", employeeId: '760000344', floorKey: '6', roleBn: "৬ষ্ঠ তলা (কক্ষ ৬০১–৬২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 6, name: "Aymala Khatun", employeeId: '760000171', floorKey: '7', roleBn: "৭ম তলা (কক্ষ ৭০১–৭২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 7, name: "Sajuna Akter", employeeId: '760000178', floorKey: '8', roleBn: "৮ম তলা (কক্ষ ৮০১–৮২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 8, name: "Mst. Mariom Khatun", employeeId: '760000414', floorKey: '9', roleBn: "৯ম তলা (কক্ষ ৯০১–৯২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 9, name: "Asa Khatun Khokela", employeeId: '760000323', floorKey: '10', roleBn: "১০ম তলা (কক্ষ ১০০১–১০২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 10, name: "Sabina Yasmin", employeeId: '760000362', floorKey: '11', roleBn: "১১তম তলা (কক্ষ ১১০১–১১২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 11, name: "Mst. Munniara Khatun", employeeId: '760000269', floorKey: '12', roleBn: "১২তম তলা (কক্ষ ১২০১–১২২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 12, name: "Ms. Mst. Aduri Khatun", employeeId: '760000266', floorKey: '13', roleBn: "১৩তম তলা (কক্ষ ১৩০১–১৩২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 13, name: "Ms. Mst. Mabia Khatun", employeeId: '760000241', floorKey: '14', roleBn: "১৪তম তলা (কক্ষ ১৪০১–১৪২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 14, name: "Fatema Akter", employeeId: '760000187', floorKey: '15', roleBn: "১৫তম তলা (কক্ষ ১৫০১–১৫২৯)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 15, name: "Ms. Mst. Hana Akther", employeeId: '760000219', floorKey: '1', roleBn: "১ম তলা (১৪টি কক্ষ ১০১–১১৪ ও ৪টি অফিস)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 16, name: "Mst. Fatema Khatun", employeeId: '760000361', floorKey: 'G', roleBn: "গ্রাউন্ড ফ্লোর (কমন স্পেস, স্টাডি, নামাজ ও টিভি রুম)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 17, name: "Eyasmin Begum", employeeId: '760000084', floorKey: 'EXT_FRONT', roleBn: "হলের বাইরের সামনের অংশ (Front Zone)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 18, name: "Rulia Khatun", employeeId: '760000177', floorKey: 'EXT_BACK', roleBn: "হলের বাইরের পেছনের অংশ (Back Zone)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 19, name: "Mst. Mim", employeeId: '760000199', floorKey: 'REL_1', roleBn: "রিলিভার-১ (শনি: ২য়, রবি: ৫ম, সোম: ৮ম, মঙ্গল: ১১তম, বুধ: ১৪তম, বৃহঃ: গ্রাউন্ড ফ্লোর)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 20, name: "Ms. Nasima Begum", employeeId: '760000264', floorKey: 'REL_2', roleBn: "রিলিভার-২ (শনি: ৩য়, রবি: ৬ষ্ঠ, সোম: ৯ম, মঙ্গল: ১২তম, বুধ: ১৫তম, বৃহঃ: সামনের অংশ)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 21, name: "Shrifa Akter", employeeId: '760000364', floorKey: 'REL_3', roleBn: "রিলিভার-৩ (শনি: ৪র্থ, রবি: ৭ম, সোম: ১০ম, মঙ্গল: ১৩তম, বুধ: ১ম তলা, বৃহঃ: পেছনের অংশ)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 22, name: "Soriya Begum", employeeId: '760000168', floorKey: 'SQUAD_1', roleBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-১ (গ্রাউন্ড–৫ম তলার সিঁড়ি, পানির ফিল্টার ও ছাদ)" },
+  { periodStart: '2026-11-14', periodEnd: '2026-12-13', sl: 23, name: "Ms. Taslima Khatun", employeeId: '760000265', floorKey: 'SQUAD_2', roleBn: "সহায়ক ও বিশেষ পরিচ্ছন্নতাকর্মী-২ (৬ষ্ঠ–১০ম তলার সিঁড়ি, ডাস্টবিন ও ছাদ)" }
+];
 
 /** তলার সূচির তারিখ চলতি মেয়াদের সাথে না মিললে নতুন মেয়াদের সূচি তৈরি */
 export function ensureScheduleMatchesPeriod(db: SpreadsheetDatabase): SpreadsheetDatabase {
@@ -2191,79 +2221,120 @@ export interface RotationSuggestion {
   relieverCount: number; // কতবার রিলিভার ছিলেন (চলতি মেয়াদসহ)
 }
 
-function permutations<T>(arr: T[]): T[][] {
-  if (arr.length <= 1) return [arr];
-  return arr.flatMap((x, i) => permutations([...arr.slice(0, i), ...arr.slice(i + 1)]).map((p) => [x, ...p]));
+
+/** ক্ষুদ্রতম মোট খরচের এক-এক বণ্টন (Hungarian algorithm, n×n) — ফলাফল: সারি i → কলাম */
+function hungarian(cost: number[][]): number[] {
+  const n = cost.length;
+  const INF = 1e18;
+  const u = Array(n + 1).fill(0), v = Array(n + 1).fill(0), p = Array(n + 1).fill(0), way = Array(n + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i;
+    let j0 = 0;
+    const minv = Array(n + 1).fill(INF);
+    const used = Array(n + 1).fill(false);
+    do {
+      used[j0] = true;
+      const i0 = p[j0];
+      let delta = INF, j1 = 0;
+      for (let j = 1; j <= n; j++) {
+        if (used[j]) continue;
+        const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+        if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+        if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+      }
+      for (let j = 0; j <= n; j++) {
+        if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+      }
+      j0 = j1;
+    } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+  }
+  const res = Array(n).fill(-1);
+  for (let j = 1; j <= n; j++) if (p[j]) res[p[j] - 1] = j - 1;
+  return res;
+}
+
+function postCategory(key: string): string {
+  if (key.startsWith('REL_')) return 'REL';
+  if (key.startsWith('SQUAD_')) return 'SQUAD';
+  if (key.startsWith('EXT_')) return 'EXT';
+  return key === 'G' ? 'G' : key === '1' ? '1' : 'FLOOR';
 }
 
 /**
- * পরামর্শ (নিয়মভিত্তিক): চলতি রিলিভাররা পরের মেয়াদে তলার দায়িত্বে যাবেন,
- * আর যে তলার কর্মীরা সবচেয়ে কম বার রিলিভার হয়েছেন তাঁরা রিলিভার হবেন।
- * কে কোন তলা পাবেন তা আগের দায়িত্ব দেখে ঠিক করা হয় (আগে যে তলায় কম ছিলেন সেটি)।
- * বাকিরা নিজ দায়িত্বে থাকবেন। অ্যাডমিন চাইলে প্রতিটি পরিবর্তন করতে পারবেন।
+ * পরামর্শ (প্রতি মাসে সবার কর্মস্থল বদল): প্রত্যেক কর্মী নতুন একটি দায়িত্বে যাবেন —
+ *  • চলতি দায়িত্বে আবার নয়; সাম্প্রতিক মেয়াদে যে দায়িত্বে ছিলেন সেটি যতটা সম্ভব এড়ানো হয়
+ *  • টানা দুই মেয়াদ রিলিভার বা সহায়ক কর্মী নয়
+ *  • সাপ্তাহিক ছুটি কর্মীর নিজের থাকে; ছুটির দিনের বদলি পরে স্বয়ংক্রিয়ভাবে ঠিক হয়
+ * অ্যাডমিন চাইলে যেকোনো দায়িত্ব বদলাতে পারবেন।
  */
 export function suggestNextRotation(db: SpreadsheetDatabase): RotationSuggestion[] {
   const staff = db.staffList;
+  const posts = [...staff.map((s) => s.floorKey)].sort((a, b) => POST_ORDER.indexOf(a) - POST_ORDER.indexOf(b));
   const hist = new Map(staff.map((s) => [s.sl, getStaffHistory(db, s)]));
   const relCount = (s: StaffMember) => (hist.get(s.sl) || []).filter((h) => h.floorKey.startsWith('REL_')).length;
   const timesOn = (s: StaffMember, key: string) => (hist.get(s.sl) || []).filter((h) => h.floorKey === key).length;
-  const streak = (s: StaffMember) => {
-    let n = 0;
-    for (const h of hist.get(s.sl) || []) {
-      if (h.floorKey.startsWith('REL_')) break;
-      n++;
-    }
-    return n;
-  };
-  const relievers = staff.filter((s) => s.floorKey.startsWith('REL_'));
-  const floorWorkers = staff.filter((s) => {
-    const n = Number(s.floorKey);
-    return !Number.isNaN(n) && n >= 2 && n <= 15;
+  const n = posts.length;
+  const cost = staff.map((s) => {
+    const h = hist.get(s.sl) || [];
+    const curIdx = posts.indexOf(s.floorKey);
+    return posts.map((post, j) => {
+      let c = 0;
+      if (post === s.floorKey) c += 100000; // একই জায়গায় আবার নয়
+      h.forEach((row, age) => {
+        if (age > 0 && row.floorKey === post) c += 2000 / age; // সাম্প্রতিক দায়িত্ব এড়ানো
+      });
+      const cat = postCategory(post);
+      if ((cat === 'REL' || cat === 'SQUAD') && postCategory(s.floorKey) === cat) c += 5000; // টানা রিলিভার/সহায়ক নয়
+      if (cat === 'REL' || cat === 'SQUAD') c += relCount(s) * 300; // যাঁরা কম বার রিলিভার হয়েছেন তাঁদের অগ্রাধিকার
+      c += ((j - curIdx - 3 + n * 2) % n) * 0.5; // সমান হলে নিয়মিত ক্রমে ঘোরে
+      return c;
+    });
   });
-  const result = new Map<number, { post: string; reason: string }>();
-  staff.forEach((s) => result.set(s.sl, { post: s.floorKey, reason: 'অপরিবর্তিত' }));
+  const pick = hungarian(cost);
+  return staff.map((s, i) => {
+    const post = posts[pick[i]] ?? s.floorKey;
+    const t = timesOn(s, post);
+    return {
+      sl: s.sl,
+      currentPost: s.floorKey,
+      suggestedPost: post,
+      reasonBn:
+        post === s.floorKey
+          ? 'অপরিবর্তিত (বিকল্প পাওয়া যায়নি)'
+          : t
+            ? `এই দায়িত্বে আগে ${toBengaliNumber(t)} বার ছিলেন`
+            : 'নতুন কর্মস্থল — এই দায়িত্বে আগে ছিলেন না',
+      relieverCount: relCount(s)
+    };
+  });
+}
 
-  const k = Math.min(relievers.length, floorWorkers.length);
-  if (k > 0) {
-    const chosen = [...floorWorkers]
-      .sort((a, b) => relCount(a) - relCount(b) || streak(b) - streak(a) || a.sl - b.sl)
-      .slice(0, k);
-    const relSlots = relievers.map((r) => r.floorKey);
-    const freedFloors = chosen.map((c) => c.floorKey);
-    // পুরোনো রিলিভার → খালি হওয়া তলা (আগে যেখানে সবচেয়ে কম ছিলেন)
-    let bestFloorPerm = freedFloors;
-    let bestCost = Infinity;
-    permutations(freedFloors).forEach((perm) => {
-      const cost = relievers.reduce((sum, r, i) => sum + timesOn(r, perm[i]) * 10, 0);
-      if (cost < bestCost) { bestCost = cost; bestFloorPerm = perm; }
-    });
-    relievers.forEach((r, i) =>
-      result.set(r.sl, {
-        post: bestFloorPerm[i],
-        reason: `চলতি মেয়াদে রিলিভার; এবার তলার দায়িত্ব${timesOn(r, bestFloorPerm[i]) ? '' : ' (এই তলায় আগে ছিলেন না)'}`
-      })
-    );
-    // নতুন রিলিভার → রিলিভার পদ (যে পদে আগে কম ছিলেন)
-    let bestRelPerm = relSlots;
-    bestCost = Infinity;
-    permutations(relSlots).forEach((perm) => {
-      const cost = chosen.reduce((sum, c, i) => sum + timesOn(c, perm[i]), 0);
-      if (cost < bestCost) { bestCost = cost; bestRelPerm = perm; }
-    });
-    chosen.forEach((c, i) =>
-      result.set(c.sl, {
-        post: bestRelPerm[i],
-        reason: `এ পর্যন্ত রিলিভার ${toBengaliNumber(relCount(c))} বার; টানা ${toBengaliNumber(streak(c))} মেয়াদ তলায়`
-      })
-    );
-  }
-  return staff.map((s) => ({
-    sl: s.sl,
-    currentPost: s.floorKey,
-    suggestedPost: result.get(s.sl)!.post,
-    reasonBn: result.get(s.sl)!.reason,
-    relieverCount: relCount(s)
-  }));
+export interface RotationCheck {
+  errors: string[]; // প্রয়োগ আটকাবে
+  warnings: string[]; // জানানো হবে
+}
+
+/** প্রস্তাবিত বণ্টন ও মেয়াদ যাচাই: ছুটির দিনে বদলি, মেয়াদের দৈর্ঘ্য (৩ + ১ নিয়মের জন্য), কে একই জায়গায় */
+export function checkRotationPlan(db: SpreadsheetDatabase, assignment: Record<number, string>, start: string, end: string): RotationCheck {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const preview = assignSubstitutes(
+    db.staffList.map((p) => {
+      const post = assignment[p.sl] || p.floorKey;
+      const t = db.staffList.find((x) => x.floorKey === post) || p;
+      return { ...p, ...t, sl: p.sl, name: p.name, nameBn: p.nameBn, employeeId: p.employeeId, weeklyOff: p.weeklyOff, weeklyOffBn: p.weeklyOffBn, floorKey: post };
+    })
+  );
+  preview
+    .filter((x) => isCoverablePost(x.floorKey) && !x.substituteId)
+    .forEach((x) => errors.push(`${postShortLabelBn(x.floorKey)}: ${x.nameBn}-এর ছুটির দিনে (${x.weeklyOffBn}) কোনো বদলি পাওয়া যাচ্ছে না`));
+  const days = daysBetweenIso(start, end) + 1;
+  if (days < 29) warnings.push(`মেয়াদ ${toBengaliNumber(days)} দিন — ২৯ দিনের কম হলে কিছু কক্ষ মাসে ৪ বারের কম পরিষ্কার হবে (৩০ দিন রাখুন)`);
+  if (days > 31) warnings.push(`মেয়াদ ${toBengaliNumber(days)} দিন — কক্ষ প্রতি ৪ বারের বেশি হবে না, তবে ব্যবধান ৮ দিনের বেশি হবে (৩০ দিন রাখুন)`);
+  const same = db.staffList.filter((s) => (assignment[s.sl] || s.floorKey) === s.floorKey);
+  if (same.length) warnings.push(`একই কর্মস্থলে থাকছেন: ${same.map((s) => s.nameBn).join(', ')}`);
+  return { errors, warnings };
 }
 
 type PostTemplate = Pick<

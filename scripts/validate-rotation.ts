@@ -26,6 +26,10 @@ import {
   getWorkerMonthlyScheduleFromDb,
   createInitialSpreadsheetDatabase,
   normalizeDatabase,
+  suggestNextRotation,
+  applyRotation,
+  checkRotationPlan,
+  addDaysIso,
 } from '../src/data/rosterData';
 
 type Fail = { floor: string; rule: string; detail: string };
@@ -138,6 +142,54 @@ setActiveRosterPeriod(ROSTER_START_DATE, ROSTER_END_DATE);
     }
   }
   console.log(`cover   | posts=${staff.filter((x) => isCoverablePost(x.floorKey)).length} days=${days.length} uncovered=${gaps} double=${Object.values(load).filter((p) => p.length > 1).length}`);
+}
+
+// ===== মাসিক পালাবদল পরীক্ষা (৬ মাস) — Rule 9 =====
+// প্রতি মাসে পরামর্শ অনুযায়ী সবার কর্মস্থল বদলালে: সবাই নতুন জায়গায়, সাপ্তাহিক ছুটি অপরিবর্তিত,
+// কেউ টানা দুই মাস রিলিভার/সহায়ক নন, প্রতিটি ছুটির দিনে বদলি আছে, প্রতিটি কক্ষ ৩ + ১।
+{
+  let db = normalizeDatabase(createInitialSpreadsheetDatabase());
+  const offOf = new Map(db.staffList.map((s) => [s.employeeId, s.weeklyOff]));
+  const lines: string[] = [];
+  for (let m = 1; m <= 6; m++) {
+    const { rosterStartDate, rosterEndDate } = db.notices;
+    const sug = suggestNextRotation(db);
+    const choice = Object.fromEntries(sug.map((x) => [x.sl, x.suggestedPost]));
+    const ns = addDaysIso(rosterEndDate, 1);
+    const ne = addDaysIso(ns, 29);
+    const chk = checkRotationPlan(db, choice, ns, ne);
+    chk.errors.forEach((e) => failures.push({ floor: `মাস+${m}`, rule: 'rotation-cover', detail: e }));
+    const prev = new Map(db.staffList.map((s) => [s.employeeId, s.floorKey]));
+    db = applyRotation(db, choice, ns, ne);
+    let stayed = 0, offChanged = 0, relTwice = 0, uncovered = 0, roomBad = 0;
+    for (const s of db.staffList) {
+      if (prev.get(s.employeeId) === s.floorKey) stayed++;
+      if (offOf.get(s.employeeId) !== s.weeklyOff) offChanged++;
+      const pc = prev.get(s.employeeId) || '';
+      const cat = (k: string) => (k.startsWith('REL_') ? 'R' : k.startsWith('SQUAD_') ? 'S' : 'F');
+      if (cat(pc) !== 'F' && cat(pc) === cat(s.floorKey)) relTwice++;
+      if (isCoverablePost(s.floorKey) && !s.substituteId) uncovered++;
+    }
+    for (const f of ALL_FLOOR_KEYS.filter((k) => k !== 'G')) {
+      const sch = db.floorSchedules[f];
+      const reg: Record<string, number> = {}, st: Record<string, number> = {};
+      sch.forEach((d) => {
+        const x = d.starRoom.replace(/★/g, '').trim();
+        if (x) st[x] = (st[x] || 0) + 1;
+        d.morningRooms.forEach((r) => (reg[r] = (reg[r] || 0) + 1));
+      });
+      roomBad += getRoomsForFloor(f).filter((r) => (reg[r] || 0) !== 3 || (st[r] || 0) !== 1).length;
+    }
+    const tag = `মাস+${m} (${ns})`;
+    if (stayed) failures.push({ floor: tag, rule: 'stayed', detail: `${stayed} জন একই কর্মস্থলে` });
+    if (offChanged) failures.push({ floor: tag, rule: 'off-changed', detail: `${offChanged} জনের সাপ্তাহিক ছুটি বদলে গেছে` });
+    if (relTwice) failures.push({ floor: tag, rule: 'reliever-twice', detail: `${relTwice} জন টানা দুই মাস রিলিভার/সহায়ক` });
+    if (uncovered) failures.push({ floor: tag, rule: 'uncovered', detail: `${uncovered}টি পদের ছুটির দিনে বদলি নেই` });
+    if (roomBad) failures.push({ floor: tag, rule: 'room-3+1', detail: `${roomBad}টি কক্ষ ৩ + ১ নিয়ম মানছে না` });
+    lines.push(`${tag}: moved=${db.staffList.length - stayed}/${db.staffList.length} off-kept=${offChanged === 0} rel-twice=${relTwice} uncovered=${uncovered} room-rule-bad=${roomBad}`);
+  }
+  lines.forEach((l) => console.log('rotation | ' + l));
+  setActiveRosterPeriod(ROSTER_START_DATE, ROSTER_END_DATE);
 }
 
 console.log('\n' + '='.repeat(60));
