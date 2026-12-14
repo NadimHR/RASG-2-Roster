@@ -6,7 +6,8 @@ import {
   generateFloorMonthlySchedule,
   ALL_FLOOR_KEYS,
   toBengaliNumber,
-  normalizeDatabase
+  normalizeDatabase,
+  assignSubstitutes
 } from './data/rosterData';
 import { SupervisorView } from './components/SupervisorView';
 import { AdminLogin, readAdminSession, clearAdminSession } from './components/AdminLogin';
@@ -76,7 +77,8 @@ export default function App() {
 
   const handleUpdateDatabase = useCallback(
     (incoming: SpreadsheetDatabase, persist = false) => {
-      const updated = normalizeDatabase(incoming);
+      // অ্যাডমিনের পরিবর্তনে (যেমন কারও ছুটির দিন বদলালে) ছুটির দিনের বদলি নতুন করে ঠিক হয়
+      const updated = normalizeDatabase(persist ? { ...incoming, staffList: assignSubstitutes(incoming.staffList) } : incoming);
       setDb(updated);
       try {
         localStorage.setItem(LOCAL_STORAGE_DB_KEY, JSON.stringify(updated));
@@ -112,6 +114,21 @@ export default function App() {
 
   const syncFromGoogleSheetNow = useCallback(
     async (interactiveIfNoToken = false) => {
+      // স্থায়ী সংযোগ থাকলে: কোনো Google লগইন ছাড়াই শিট থেকে সর্বশেষ তথ্য আনা (পুরোনো OAuth পদ্ধতি ব্যবহার হয় না)
+      if (isAppsScriptConfigured()) {
+        setIsAutoSyncing(true);
+        try {
+          const { db: fresh, savedAt } = await loadDbViaAppsScript();
+          handleUpdateDatabase(fresh);
+          setSheetError(null);
+          setLastSyncedAt(savedAt ? new Date(savedAt).toLocaleString('bn-BD') : null);
+        } catch (e: any) {
+          setSheetError(`শিট থেকে রোস্টার লোড ব্যর্থ: ${e?.message || e} — পর্দায় যা দেখছেন তা পুরোনো হতে পারে।`);
+        } finally {
+          setIsAutoSyncing(false);
+        }
+        return;
+      }
       if (!connectedSheetId) {
         if (interactiveIfNoToken) {
           setActiveTab('database');
@@ -195,6 +212,8 @@ export default function App() {
 
   // Automatically pull changes from the linked Google Sheet on auth/sheet change AND whenever the user switches back to this browser tab
   useEffect(() => {
+    // স্থায়ী সংযোগ থাকলে পুরোনো OAuth স্বয়ংক্রিয় সিঙ্ক বন্ধ (শিটের পুরোনো ট্যাব থেকে তথ্য এসে নতুন রোস্টার মুছে না দেয়)
+    if (isAppsScriptConfigured()) return;
     if (!accessToken || !connectedSheetId) return;
     syncFromGoogleSheetNow(false);
 
@@ -430,6 +449,8 @@ export default function App() {
           >
             {isAutoSyncing
               ? 'শিট হতে সিঙ্ক হচ্ছে...'
+              : isAppsScriptConfigured()
+              ? 'শিট থেকে সর্বশেষ তথ্য আনুন'
               : connectedSheetId
               ? 'গুগল শিট হতে সর্বশেষ তথ্য লোড করুন'
               : 'গুগল শিট সংযুক্ত করুন'}
