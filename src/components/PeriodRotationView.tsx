@@ -5,6 +5,7 @@ import {
   changeRosterPeriod,
   suggestNextRotation,
   applyRotation,
+  checkRotationPlan,
   getStaffHistory,
   POST_ORDER,
   postShortLabelBn,
@@ -47,15 +48,16 @@ export const PeriodRotationView: React.FC<Props> = ({ db, onUpdateDatabase }) =>
   const missing = db.staffList.map((s) => s.floorKey).filter((p) => !usedPosts.includes(p));
   const periodValid = (a: string, b: string) => /^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b) && daysBetweenIso(a, b) >= 0 && daysBetweenIso(a, b) <= 61;
   const changedCount = db.staffList.filter((s) => choice[s.sl] && choice[s.sl] !== s.floorKey).length;
+  const planCheck = useMemo(() => checkRotationPlan(db, choice, nextStart, nextEnd), [db, choice, nextStart, nextEnd]);
 
   const applyPeriodOnly = () => {
     if (!periodValid(curStart, curEnd)) return;
     onUpdateDatabase(changeRosterPeriod(db, curStart, curEnd));
-    setMessage(`মেয়াদ বদলানো হয়েছে: ${periodTextBn(curStart, curEnd)}। এখন “সংযুক্ত স্প্রেডশিট” পাতা থেকে শিটে সিঙ্ক করুন।`);
+    setMessage(`মেয়াদ বদলানো হয়েছে: ${periodTextBn(curStart, curEnd)}। শিটে স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।`);
   };
 
   const applyAll = () => {
-    if (duplicates.length || missing.length || !periodValid(nextStart, nextEnd)) return;
+    if (duplicates.length || missing.length || planCheck.errors.length || !periodValid(nextStart, nextEnd)) return;
     const next = applyRotation(db, choice, nextStart, nextEnd);
     onUpdateDatabase(next);
     setCurStart(nextStart);
@@ -64,7 +66,7 @@ export const PeriodRotationView: React.FC<Props> = ({ db, onUpdateDatabase }) =>
     setNextStart(ns);
     setNextEnd(addDaysIso(ns, 29));
     setMessage(
-      `নতুন মেয়াদ (${periodTextBn(nextStart, nextEnd)}) ও ${toBengaliNumber(changedCount)} জনের নতুন দায়িত্ব প্রয়োগ হয়েছে। আগের মেয়াদের দায়িত্ব ইতিহাসে রাখা হয়েছে। এখন শিটে সিঙ্ক করুন।`
+      `নতুন মেয়াদ (${periodTextBn(nextStart, nextEnd)}) ও ${toBengaliNumber(changedCount)} জনের নতুন দায়িত্ব প্রয়োগ হয়েছে। প্রত্যেকের সাপ্তাহিক ছুটি আগের মতোই আছে, ছুটির দিনের বদলি ও কক্ষ সূচি (প্রতিটি কক্ষ ৩ দিন সাধারণ + ১ দিন ফ্যানসহ) নতুন করে তৈরি হয়েছে এবং শিটে স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে। এখন নতুন পিডিএফ প্রিন্ট করুন।`
     );
   };
 
@@ -81,8 +83,7 @@ export const PeriodRotationView: React.FC<Props> = ({ db, onUpdateDatabase }) =>
         </h2>
         <p className="text-sm">
           চলতি মেয়াদ: <strong>{periodTextBn(start, end)}</strong> ({toBengaliNumber(daysBetweenIso(start, end) + 1)} দিন)। শুধু তারিখ বদলালে
-          দায়িত্ব একই থাকবে; কক্ষের পালা আগের মেয়াদের পর থেকে ধারাবাহিকভাবে চলবে। শিটের Official_Notices ট্যাবে rosterStartDate ও
-          rosterEndDate বদলেও একই কাজ করা যায়।
+          দায়িত্ব একই থাকবে; কক্ষ সূচি নতুন মেয়াদের জন্য নতুন করে তৈরি হবে (প্রতিটি কক্ষ ৩ দিন সাধারণ + ১ দিন ফ্যানসহ)।
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm font-semibold">
@@ -115,9 +116,10 @@ export const PeriodRotationView: React.FC<Props> = ({ db, onUpdateDatabase }) =>
           <Sparkles className="w-5 h-5" /> ২. পরের মেয়াদের দায়িত্ব বণ্টন — পরামর্শ ও অনুমোদন
         </h2>
         <p className="text-sm">
-          নিয়ম: চলতি রিলিভাররা পরের মেয়াদে তলার দায়িত্ব পাবেন (আগে যে তলায় কম ছিলেন সেটি)। যে তলার কর্মীরা সবচেয়ে কম বার রিলিভার
-          হয়েছেন এবং সবচেয়ে বেশি দিন একটানা তলায় আছেন, তাঁরা রিলিভার হবেন। বাকিরা নিজ দায়িত্বে থাকবেন। ছুটির দিন ও বদলির নিয়ম পদের সাথে
-          থাকে। নিচের তালিকা থেকে যেকোনো দায়িত্ব বদলাতে পারবেন — চূড়ান্ত সিদ্ধান্ত অ্যাডমিনের।
+          প্রতি মাসে সবার কর্মস্থল বদল: প্রত্যেক কর্মীকে এমন একটি নতুন দায়িত্বের পরামর্শ দেওয়া হয় যেখানে তিনি সম্প্রতি ছিলেন না; কেউ
+          টানা দুই মাস রিলিভার বা সহায়ক কর্মী হন না। <strong>প্রত্যেকের সাপ্তাহিক ছুটি নিজের — দায়িত্ব বদলালেও ছুটির দিন বদলায় না।</strong>{' '}
+          ছুটির দিনে কে বদলি করবেন এবং তলার কক্ষ সূচি প্রয়োগের সময় স্বয়ংক্রিয়ভাবে নতুন করে তৈরি হয়। নিচের তালিকা থেকে যেকোনো দায়িত্ব
+          বদলাতে পারবেন — চূড়ান্ত সিদ্ধান্ত অ্যাডমিনের।
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm font-semibold">
@@ -140,6 +142,7 @@ export const PeriodRotationView: React.FC<Props> = ({ db, onUpdateDatabase }) =>
                 <th className="border border-black p-1.5 text-left">ক্র.</th>
                 <th className="border border-black p-1.5 text-left">নাম</th>
                 <th className="border border-black p-1.5 text-left">চলতি দায়িত্ব</th>
+                <th className="border border-black p-1.5 text-left">সাপ্তাহিক ছুটি (স্থায়ী)</th>
                 <th className="border border-black p-1.5 text-left">আগের মেয়াদগুলো</th>
                 <th className="border border-black p-1.5 text-center">রিলিভার (বার)</th>
                 <th className="border border-black p-1.5 text-left">পরের মেয়াদের দায়িত্ব</th>
@@ -158,6 +161,7 @@ export const PeriodRotationView: React.FC<Props> = ({ db, onUpdateDatabase }) =>
                     <td className="border border-black p-1.5">{toBengaliNumber(i + 1)}</td>
                     <td className="border border-black p-1.5">{s.nameBn}</td>
                     <td className="border border-black p-1.5">{postShortLabelBn(s.floorKey)}</td>
+                    <td className="border border-black p-1.5">{s.weeklyOffBn}</td>
                     <td className="border border-black p-1.5 text-xs">
                       {past.length ? past.map((h) => postShortLabelBn(h.floorKey)).join(' ← ') : '—'}
                     </td>
@@ -187,6 +191,20 @@ export const PeriodRotationView: React.FC<Props> = ({ db, onUpdateDatabase }) =>
           </table>
         </div>
 
+        {(planCheck.errors.length > 0 || planCheck.warnings.length > 0) && (
+          <div className="flex items-start gap-2 border-2 border-black p-3 text-sm">
+            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <div>
+              {planCheck.errors.map((e) => (
+                <div key={e} className="font-bold">✗ {e}</div>
+              ))}
+              {planCheck.warnings.map((w) => (
+                <div key={w}>• {w}</div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {(duplicates.length > 0 || missing.length > 0) && (
           <div className="flex items-start gap-2 border-2 border-black p-3 text-sm font-bold">
             <AlertTriangle className="w-5 h-5 shrink-0" />
@@ -201,12 +219,12 @@ export const PeriodRotationView: React.FC<Props> = ({ db, onUpdateDatabase }) =>
           <button
             type="button"
             className={`${btn} bg-black text-white`}
-            disabled={duplicates.length > 0 || missing.length > 0 || !periodValid(nextStart, nextEnd)}
+            disabled={duplicates.length > 0 || missing.length > 0 || planCheck.errors.length > 0 || !periodValid(nextStart, nextEnd)}
             onClick={applyAll}
           >
             নতুন মেয়াদ ও দায়িত্ব প্রয়োগ করুন ({toBengaliNumber(changedCount)} জনের পরিবর্তন)
           </button>
-          <span className="text-xs text-neutral-700">প্রয়োগের পর “সংযুক্ত স্প্রেডশিট” পাতা থেকে শিটে সিঙ্ক করলে শিটেও হালনাগাদ হবে।</span>
+          <span className="text-xs text-neutral-700">প্রয়োগ করলে শিটে স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে; তারপর মাস্টার রোস্টার, কর্মীর শিডিউল ও দরজার কার্ড নতুন করে প্রিন্ট করুন।</span>
         </div>
       </section>
 
